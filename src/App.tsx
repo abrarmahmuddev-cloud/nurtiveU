@@ -4,11 +4,13 @@ import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
 import { PortfolioShowcase } from './components/PortfolioShowcase';
 import { ServicesMap } from './components/ServicesMap';
+import { WhySection } from './components/WhySection';
 import { AboutTeamSection } from './components/AboutTeamSection';
 import { ProcessSection } from './components/ProcessSection';
 import { TestimonialsSection } from './components/TestimonialsSection';
 import { FaqSection } from './components/FaqSection';
 import { ContactFooterSection } from './components/ContactFooterSection';
+import { ProjectPointerEngine } from './components/ProjectPointerEngine';
 import {
   BackToTopButton,
   IntroCurtain,
@@ -18,6 +20,7 @@ const TRACKED_SECTIONS = [
   'top',
   'work',
   'services',
+  'why-nurtive',
   'about',
   'process',
   'testimonials',
@@ -25,7 +28,7 @@ const TRACKED_SECTIONS = [
   'contact',
 ];
 
-const NAV_TRACKED_IDS = new Set(['work', 'services', 'about']);
+const NAV_TRACKED_IDS = new Set(['work', 'services', 'process', 'about']);
 
 function smoothScrollToY(targetY: number, duration = 680) {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -89,7 +92,7 @@ export default function App() {
         if (!el) continue;
         const rect = el.getBoundingClientRect();
         if (rect.top <= threshold) {
-          current = NAV_TRACKED_IDS.has(id) ? id : current;
+          current = id === 'why-nurtive' ? 'services' : NAV_TRACKED_IDS.has(id) ? id : current;
         }
       }
       setActiveSection(current);
@@ -113,6 +116,7 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="position-relative min-vh-100">
+        <ProjectPointerEngine />
         <IntroCurtain />
         <div className="nurtive-grain" aria-hidden="true" />
         <Navbar activeSection={activeSection} onNavigate={navigateTo} />
@@ -121,8 +125,9 @@ export default function App() {
           <HeroSection onNavigate={navigateTo} />
           <PortfolioShowcase onStartSimilar={handleStartSimilar} />
           <ServicesMap />
-          <AboutTeamSection />
+          <WhySection />
           <ProcessSection />
+          <AboutTeamSection />
           <TestimonialsSection />
           <FaqSection onNavigateContact={handleFaqToContact} />
           <ContactFooterSection

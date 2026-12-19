@@ -1,8 +1,10 @@
-import React, { useEffect, useState } from 'react';
-import { ArrowRight, ArrowUpRight, Calendar, CheckCircle2, Mail, X } from 'lucide-react';
-import { AnimatePresence, motion } from 'motion/react';
+import React, { useEffect, useRef, useState } from 'react';
+import { ArrowRight, ArrowUpRight, Calendar, CheckCircle2, Clock, Globe2, Mail, Sparkles, Video, X } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { NurtiveLogoMark } from './Navbar';
 import { EASE_OUT_EXPO, Reveal } from './MotionPrimitives';
+import { ProjectContactSection } from './ProjectContactSection';
+import { CinematicFooter } from './CinematicFooter';
 
 const BOOKING_LINK = 'https://calendar.app.google/WQ7NSLT2vyhMrBm27';
 const BOOKING_EMBED_URL =
@@ -35,6 +37,9 @@ export const ContactFooterSection: React.FC<ContactFooterSectionProps> = ({
   const [details, setDetails] = useState('');
   const [formError, setFormError] = useState('');
   const [submitted, setSubmitted] = useState(false);
+  const [schedulerOpen, setSchedulerOpen] = useState(false);
+  const schedulerRef = useRef<HTMLDivElement>(null);
+  const reduced = Boolean(useReducedMotion());
 
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const [newsletterJoined, setNewsletterJoined] = useState(false);
@@ -43,6 +48,7 @@ export const ContactFooterSection: React.FC<ContactFooterSectionProps> = ({
   useEffect(() => {
     if (scheduleSignal > 0) {
       setContactMode('schedule');
+      setSchedulerOpen(true);
     }
   }, [scheduleSignal]);
 
@@ -73,7 +79,27 @@ export const ContactFooterSection: React.FC<ContactFooterSectionProps> = ({
 
     setFormError('');
     setSubmitted(true);
+    const subject = encodeURIComponent(`Project brief: ${discipline}`);
+    const body = encodeURIComponent(`Name: ${name.trim()}\nEmail: ${trimmedEmail}\nScope: ${discipline}\n\n${details.trim()}`);
+    window.location.href = `mailto:nurtivebd@gmail.com?subject=${subject}&body=${body}`;
   };
+
+  useEffect(() => {
+    if (!schedulerOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const handleModalKeys = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setSchedulerOpen(false);
+      if (event.key !== 'Tab' || !schedulerRef.current) return;
+      const controls = [...schedulerRef.current.querySelectorAll<HTMLElement>('button,a[href],iframe,[tabindex]:not([tabindex="-1"])')];
+      if (!controls.length) return;
+      const first = controls[0], last = controls[controls.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    };
+    window.addEventListener('keydown', handleModalKeys);
+    return () => { document.body.style.overflow = previousOverflow; window.removeEventListener('keydown', handleModalKeys); };
+  }, [schedulerOpen]);
 
   const handleResetForm = () => {
     setName('');
@@ -107,6 +133,62 @@ export const ContactFooterSection: React.FC<ContactFooterSectionProps> = ({
 
   return (
     <>
+      <ProjectContactSection preselectedScope={preselectedScope} scheduleSignal={scheduleSignal} />
+      {false && (
+      <section id="contact" className="booking-section">
+        <span className="booking-ambient booking-ambient--lime" aria-hidden="true" />
+        <span className="booking-ambient booking-ambient--violet" aria-hidden="true" />
+        <div className="container booking-layout">
+          <Reveal direction="left" distance={52}>
+            <div className="booking-story">
+              <p className="nurtive-kicker">Start a project</p>
+              <h2>Let’s build what your category <em>hasn’t seen yet.</em></h2>
+              <p className="booking-intro">Choose a focused consultation or send the details in your own time. Every conversation starts with senior strategy—not a sales script.</p>
+
+              <div className="booking-next">
+                <p className="booking-label">What happens next</p>
+                <ol>
+                  {[['01', 'Choose your route', 'Book a call or share a written project brief.'], ['02', 'We review the signal', 'Baseem and the senior team assess the opportunity.'], ['03', 'Leave with clarity', 'Get next steps, scope direction, and a useful point of view.']].map(([number, title, copy], index) => <motion.li key={number} initial={reduced ? false : { opacity: 0, x: -18 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, amount: .7 }} transition={{ duration: .55, delay: index * .12, ease: EASE_OUT_EXPO }}><span>{number}</span><div><strong>{title}</strong><p>{copy}</p></div></motion.li>)}
+                </ol>
+              </div>
+
+              <div className="booking-founder">
+                <span className="booking-founder__mark">BM</span>
+                <div><small>Your first conversation is with</small><strong>Baseem Mahmud</strong><span>Founder &amp; Brand Growth Strategist</span></div>
+                <i><Sparkles /></i>
+              </div>
+            </div>
+          </Reveal>
+
+          <Reveal direction="right" distance={52} delay={.08}>
+            <div className="booking-panel">
+              <div className="booking-tabs" role="tablist" aria-label="Contact options">
+                {([{ id: 'schedule', label: 'Book a Call', icon: Calendar }, { id: 'message', label: 'Send a Brief', icon: Mail }] as const).map(tab => { const Icon = tab.icon, selected = contactMode === tab.id; return <button key={tab.id} type="button" role="tab" aria-selected={selected} aria-controls={`booking-${tab.id}`} onClick={() => { setContactMode(tab.id); setSubmitted(false); }}><span>{selected && <motion.i layoutId="booking-tab" transition={{ type: 'spring', stiffness: 360, damping: 32 }} />}</span><b><Icon />{tab.label}</b></button>; })}
+              </div>
+
+              <AnimatePresence mode="wait" initial={false}>
+                {contactMode === 'schedule' ? <motion.div id="booking-schedule" role="tabpanel" key="schedule" className="booking-call" initial={reduced ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: reduced ? 0 : .3, ease: EASE_OUT_EXPO }}>
+                  <div className="booking-call__heading"><span><Calendar /></span><div><small>Complimentary consultation</small><h3>30-minute growth call</h3></div></div>
+                  <p>A focused conversation about where growth is stuck, what the brand needs next, and whether Nurtive is the right partner.</p>
+                  <dl className="booking-facts"><div><dt><Clock />Duration</dt><dd>30 minutes</dd></div><div><dt><Video />Platform</dt><dd>Google Meet</dd></div><div><dt><Globe2 />Timezone</dt><dd>Shown by Google Calendar</dd></div></dl>
+                  <button type="button" className="btn-nurtive-lime magnetic booking-primary" data-magnetic onClick={() => setSchedulerOpen(true)}><Calendar />View live availability<ArrowRight /></button>
+                  <button type="button" className="booking-audit" onClick={handleBookBrandAudit}><Sparkles />Prefer an audit? Request a free brand audit <ArrowRight /></button>
+                  <p className="booking-fallback">Having trouble? <a href={BOOKING_LINK} target="_blank" rel="noopener noreferrer">Open Google Calendar directly <ArrowUpRight /></a></p>
+                </motion.div> : submitted ? <motion.div id="booking-message" role="tabpanel" key="submitted" className="booking-submitted" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}><CheckCircle2 /><h3>Your email draft is ready.</h3><p>We opened your email app with the brief addressed to Nurtive. The message is only sent after you review and send it there.</p><button type="button" className="btn-nurtive-outline" onClick={handleResetForm}>Prepare another brief</button></motion.div> : <motion.form id="booking-message" role="tabpanel" key="message" className="booking-form" initial={reduced ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: reduced ? 0 : .3 }} onSubmit={handleSubmit} noValidate>
+                  <div className="booking-form__row"><label><span>Name</span><input id="contact-name" type="text" required value={name} onChange={event => setName(event.target.value)} placeholder="Your name" /></label><label><span>Work email</span><input type="email" required value={email} onChange={event => setEmail(event.target.value)} placeholder="you@company.com" /></label></div>
+                  <label><span>What do you need help with?</span><select value={discipline} onChange={event => setDiscipline(event.target.value)}><option>Marketing + Branding + Website</option><option>Free Brand Audit</option><option>Marketing</option><option>Branding</option><option>Website</option><option>Brand &amp; Web Care (Monthly Retainer)</option><option>Full Growth Partner (Monthly Retainer)</option><option>Brand &amp; Web Care (Launch Sprint)</option><option>Full Growth Partner (Launch Sprint)</option>{preselectedScope && !['Marketing + Branding + Website','Free Brand Audit','Marketing','Branding','Website','Brand & Web Care (Monthly Retainer)','Full Growth Partner (Monthly Retainer)','Brand & Web Care (Launch Sprint)','Full Growth Partner (Launch Sprint)'].includes(preselectedScope) && <option>{preselectedScope}</option>}</select></label>
+                  <label><span>Project brief</span><textarea rows={discipline === 'Free Brand Audit' ? 7 : 4} required value={details} onChange={event => setDetails(event.target.value)} placeholder="Tell us about your brand, timeline, and growth goals…" /></label>
+                  {formError && <p className="booking-form__error" role="alert">{formError}</p>}
+                  <button type="submit" className="btn-nurtive-lime magnetic booking-primary" data-magnetic>Prepare email brief <ArrowRight /></button><p className="booking-form__note">This opens your email app. Nothing is submitted automatically.</p>
+                </motion.form>}
+              </AnimatePresence>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+      )}
+
+      {false && (
       <section
         id="contact"
         className="position-relative overflow-hidden"
@@ -410,7 +492,20 @@ export const ContactFooterSection: React.FC<ContactFooterSectionProps> = ({
           </div>
         </div>
       </section>
+      )}
 
+      {false && <AnimatePresence>
+        {schedulerOpen && <motion.div className="scheduler-modal" role="dialog" aria-modal="true" aria-labelledby="scheduler-title" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onMouseDown={event => { if (event.target === event.currentTarget) setSchedulerOpen(false); }}>
+          <motion.div ref={schedulerRef} className="scheduler-modal__panel" initial={reduced ? false : { opacity: 0, y: 24, scale: .98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 16, scale: .985 }} transition={{ duration: reduced ? 0 : .35, ease: EASE_OUT_EXPO }}>
+            <header><div><span>Live Google Calendar availability</span><h3 id="scheduler-title">Choose a time with Nurtive</h3></div><button type="button" aria-label="Close scheduler" autoFocus onClick={() => setSchedulerOpen(false)}><X /></button></header>
+            <div className="scheduler-modal__embed"><iframe src={BOOKING_EMBED_URL} title="Book an appointment with Nurtive on Google Calendar" /></div>
+            <footer><span>Times and availability are provided live by Google Calendar.</span><a href={BOOKING_LINK} target="_blank" rel="noopener noreferrer">Open externally <ArrowUpRight /></a></footer>
+          </motion.div>
+        </motion.div>}
+      </AnimatePresence>}
+
+      <CinematicFooter onNavigate={onNavigate} newsletterEmail={newsletterEmail} newsletterJoined={newsletterJoined} onNewsletterEmail={setNewsletterEmail} onNewsletterSubmit={handleNewsletter} onLegal={setLegalModal} />
+      {false && <>
       {/* Quiet Footer */}
       <footer style={{ borderTop: '1px solid var(--nurtive-hair)', paddingTop: '4rem', paddingBottom: '2.5rem' }}>
         <div className="container">
@@ -529,6 +624,7 @@ export const ContactFooterSection: React.FC<ContactFooterSectionProps> = ({
           </div>
         </div>
       </footer>
+      </>}
 
       {/* Legal Notice Modal */}
       <AnimatePresence>

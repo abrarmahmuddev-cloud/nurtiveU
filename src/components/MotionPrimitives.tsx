@@ -146,6 +146,8 @@ interface AnimatedCounterProps {
   decimals?: number;
   prefix?: string;
   suffix?: string;
+  thousands?: boolean;
+  duration?: number;
 }
 
 export const AnimatedCounter: React.FC<AnimatedCounterProps> = ({
@@ -153,6 +155,8 @@ export const AnimatedCounter: React.FC<AnimatedCounterProps> = ({
   decimals = 0,
   prefix = '',
   suffix = '',
+  thousands = false,
+  duration = 900,
 }) => {
   const ref = useRef<HTMLSpanElement | null>(null);
   const inView = useInView(ref, { once: true, amount: 0.5 });
@@ -166,7 +170,6 @@ export const AnimatedCounter: React.FC<AnimatedCounterProps> = ({
     }
 
     let frameId = 0;
-    const duration = 900;
     const start = performance.now();
 
     const step = (now: number) => {
@@ -180,12 +183,12 @@ export const AnimatedCounter: React.FC<AnimatedCounterProps> = ({
 
     frameId = requestAnimationFrame(step);
     return () => cancelAnimationFrame(frameId);
-  }, [inView, target, prefersReduced]);
+  }, [inView, target, prefersReduced, duration]);
 
   return (
     <span ref={ref} className="tabular-nums">
       {prefix}
-      {displayValue.toFixed(decimals)}
+      {thousands ? Math.round(displayValue).toLocaleString('en-US') : displayValue.toFixed(decimals)}
       {suffix}
     </span>
   );
@@ -252,9 +255,15 @@ export const IntroCurtain: React.FC = () => {
 
 export const BackToTopButton: React.FC<{ onTop: () => void }> = ({ onTop }) => {
   const [show, setShow] = useState(false);
+  const [progress, setProgress] = useState(0);
 
   useEffect(() => {
-    const onScroll = () => setShow(window.scrollY > 560);
+    const onScroll = () => {
+      const hero = document.getElementById('top');
+      setShow(window.scrollY > (hero?.offsetHeight || window.innerHeight));
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      setProgress(max > 0 ? window.scrollY / max : 0);
+    };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
@@ -273,7 +282,7 @@ export const BackToTopButton: React.FC<{ onTop: () => void }> = ({ onTop }) => {
           whileHover={{ y: -2 }}
           whileTap={{ scale: 0.94 }}
           transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
-          className="position-fixed d-inline-flex align-items-center justify-content-center rounded-circle"
+          className="back-to-top position-fixed d-inline-flex align-items-center justify-content-center rounded-circle"
           style={{
             bottom: '1.5rem',
             right: '1.5rem',
@@ -282,12 +291,13 @@ export const BackToTopButton: React.FC<{ onTop: () => void }> = ({ onTop }) => {
             zIndex: 45,
             backgroundColor: 'rgba(11, 14, 59, 0.9)',
             backdropFilter: 'blur(12px)',
-            border: '1px solid var(--nurtive-hair-strong)',
+            border: '1px solid rgba(255,255,255,.12)',
             color: 'var(--nurtive-lime)',
             boxShadow: '0 8px 24px rgba(3, 5, 39, 0.55)',
             cursor: 'pointer',
           }}
         >
+          <svg className="back-to-top__progress" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" pathLength="1" style={{ strokeDashoffset: 1 - progress }} /></svg>
           <ArrowUp size={18} />
         </motion.button>
       )}

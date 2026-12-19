@@ -1,128 +1,39 @@
-import React, { useState } from 'react';
-import { motion } from 'motion/react';
-import { PROCESS_STAGES } from '../data/nurtiveData';
-import { EASE_OUT_EXPO, Reveal, StaggerGroup, StaggerItem } from './MotionPrimitives';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll, useSpring } from 'motion/react';
 
-export const ProcessSection: React.FC = () => {
-  const [activeStep, setActiveStep] = useState(0);
+type ProcessStage = { step:string; title:string; duration:string; description:string; deliverable:string };
+const PROCESS_STAGES:ProcessStage[]=[
+{step:'01',title:'Discover',duration:'Week 1',description:'Audit the business, the category, and the current brand â€” pinpointing exactly where growth is stuck and why.',deliverable:'Category & funnel diagnostic.'},
+{step:'02',title:'Define',duration:'Week 2',description:'Lock in positioning, core messaging, and measurable success metrics before a single pixel is designed.',deliverable:'Positioning & architecture brief.'},
+{step:'03',title:'Design & Build',duration:'Weeks 3â€“5',description:'Identity, website, and launch campaigns come together in parallel and are reviewed together as one unified system.',deliverable:'Brand kit, live site & launch assets.'},
+{step:'04',title:'Launch & Grow',duration:'Ongoing',description:'Ship with clean instrumentation, then stay on as a growth partner â€” reading live cohort data and iterating monthly.',deliverable:'Monthly sprints & performance loops.'}];
+const DESKTOP_PATH='M48 374 C190 374 178 248 332 252 S490 350 590 222 S752 90 952 68';
+const MOBILE_PATH='M34 24 C76 150 4 256 34 380 S70 610 34 744 S4 978 34 1100';
+const SCROLL_PER_STAGE_SVH=60;
+type Point={x:number;y:number};
 
-  return (
-    <section
-      id="process"
-      className="position-relative overflow-hidden"
-      style={{
-        padding: 'clamp(4.5rem, 8vw, 7rem) 0',
-        backgroundColor: 'var(--nurtive-bg-soft)',
-        borderTop: '1px solid var(--nurtive-hair)',
-        borderBottom: '1px solid var(--nurtive-hair)',
-      }}
-    >
-      <div className="container">
-        <div className="row mb-5">
-          <div className="col-12 col-lg-7">
-            <Reveal direction="left" distance={60}>
-              <p className="nurtive-kicker mb-2">How an engagement runs</p>
-              <h2
-                className="font-display fw-bold mb-3"
-                style={{ fontSize: 'clamp(2rem, 3.8vw, 3rem)', lineHeight: 1.08, textWrap: 'balance' }}
-              >
-                Four stages, always in this order.
-              </h2>
-              <p className="mb-0" style={{ color: 'var(--nurtive-muted)', maxWidth: '38rem', fontSize: '1.05rem' }}>
-                Strategy before design before build is the only sequence that eliminates rework and ships on clear timelines.
-              </p>
-            </Reveal>
-          </div>
-        </div>
+function StageIcon({index,active,drawn}:{index:number;active:boolean;drawn:boolean}){const p={fill:'none',stroke:'currentColor',strokeWidth:1.75,strokeLinecap:'round' as const,strokeLinejoin:'round' as const};return <svg className={`process-icon process-icon--${index+1}${active?' is-active':''}${drawn?' is-drawn':''}`} viewBox="0 0 40 40" aria-hidden="true">
+{index===0&&<><g className="process-icon__dots" fill="currentColor"><circle cx="7" cy="8" r="1"/><circle cx="13" cy="8" r="1"/><circle cx="7" cy="14" r="1"/><circle cx="13" cy="14" r="1"/></g><g className="process-icon__motion" {...p}><circle cx="21" cy="20" r="9"/><path d="m27.5 26.5 7 7"/></g></>}
+{index===1&&<><g {...p}><circle cx="20" cy="20" r="13"/><circle className="process-icon__motion" cx="20" cy="20" r="6"/><path d="M20 3v5M20 32v5M3 20h5M32 20h5"/></g><circle cx="20" cy="20" r="1.5" fill="currentColor"/></>}
+{index===2&&<g {...p}><path className="process-icon__layer process-icon__layer--top" d="m5 14 15-7 15 7-15 7z"/><path d="m5 20 15 7 15-7"/><path className="process-icon__layer process-icon__layer--bottom" d="m5 26 15 7 15-7"/></g>}
+{index===3&&<g {...p}><path d="M7 34V27h6v7M17 34V20h6v14M27 34V13h6v21"/><path className="process-icon__motion" d="m7 20 9-9 6 5L34 4M27 4h7v7"/></g>}</svg>}
 
-        {/* Desktop Connecting Wire Rail */}
-        <div className="position-relative">
-          <div
-            aria-hidden="true"
-            className="d-none d-lg-block position-absolute start-0 end-0"
-            style={{
-              top: '2.1rem',
-              height: '2px',
-              backgroundColor: 'var(--nurtive-hair)',
-              zIndex: 0,
-            }}
-          >
-            <motion.div
-              style={{
-                height: '100%',
-                backgroundColor: 'var(--nurtive-lime)',
-                transformOrigin: 'left',
-              }}
-              animate={{ scaleX: (activeStep + 1) / PROCESS_STAGES.length }}
-              transition={{ type: 'spring', stiffness: 260, damping: 28 }}
-            />
-          </div>
-
-          <StaggerGroup className="row g-4 position-relative" staggerDelay={0.1}>
-            {PROCESS_STAGES.map((stage, idx) => {
-              const isCurrent = idx === activeStep;
-              const isReached = idx <= activeStep;
-              return (
-                <StaggerItem key={stage.step} direction="up" distance={60} className="col-12 col-md-6 col-lg-3 d-flex">
-                  <motion.button
-                    type="button"
-                    whileHover={{ y: -3 }}
-                    whileTap={{ scale: 0.99 }}
-                    transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
-                    onClick={() => setActiveStep(idx)}
-                    onMouseEnter={() => setActiveStep(idx)}
-                    className={`nurtive-card w-100 text-start p-4 d-flex flex-column justify-content-between ${
-                      isCurrent ? 'is-active' : ''
-                    }`}
-                    style={{ cursor: 'pointer', zIndex: 1 }}
-                  >
-                    <div>
-                      <div className="d-flex align-items-center justify-content-between mb-4">
-                        <span
-                          className="font-mono-num fw-medium px-2.5 py-1 rounded-2"
-                          style={{
-                            fontSize: '0.825rem',
-                            backgroundColor: isReached ? 'rgba(200, 232, 123, 0.14)' : 'rgba(255,255,255,0.04)',
-                            color: isReached ? 'var(--nurtive-lime)' : 'var(--nurtive-muted)',
-                            border: isReached
-                              ? '1px solid rgba(200, 232, 123, 0.35)'
-                              : '1px solid var(--nurtive-hair)',
-                            transition: 'all 200ms ease',
-                          }}
-                        >
-                          {stage.step}
-                        </span>
-                        <span style={{ fontSize: '0.78rem', color: 'var(--nurtive-muted)' }}>
-                          {stage.duration}
-                        </span>
-                      </div>
-
-                      <h3 className="font-display fw-bold fs-4 mb-2" style={{ color: 'var(--nurtive-ink)' }}>
-                        {stage.title}
-                      </h3>
-                      <p className="mb-4" style={{ fontSize: '0.925rem', color: 'var(--nurtive-muted)', lineHeight: 1.6 }}>
-                        {stage.description}
-                      </p>
-                    </div>
-
-                    <p
-                      className="mb-0 pt-3"
-                      style={{
-                        borderTop: '1px solid var(--nurtive-hair)',
-                        fontSize: '0.8rem',
-                        color: isCurrent ? 'var(--nurtive-lime)' : 'var(--nurtive-muted)',
-                        transition: 'color 180ms ease',
-                      }}
-                    >
-                      Output · {stage.deliverable}
-                    </p>
-                  </motion.button>
-                </StaggerItem>
-              );
-            })}
-          </StaggerGroup>
-        </div>
-      </div>
-    </section>
-  );
-};
+export const ProcessSection:React.FC=()=>{
+const outerRef=useRef<HTMLElement>(null),pathRef=useRef<SVGPathElement>(null),dotRef=useRef<SVGGElement>(null);
+const itemRefs=useRef<Array<HTMLLIElement|null>>([]),buttonRefs=useRef<Array<HTMLButtonElement|null>>([]);
+const [desktop,setDesktop]=useState(()=>typeof window!=='undefined'&&innerWidth>=1024),[active,setActive]=useState(0),[focus,setFocus]=useState(0),[seen,setSeen]=useState(()=>new Set([0])),[points,setPoints]=useState<Point[]>([]);
+const reduced=Boolean(useReducedMotion());
+const {scrollYProgress}=useScroll({target:outerRef,offset:desktop?['start start','end end']:['start 0.8','end 0.5']});
+const progress=useSpring(scrollYProgress,{stiffness:120,damping:24,restDelta:.001});
+const measure=useCallback(()=>{const path=pathRef.current;if(!path)return;const length=path.getTotalLength();setPoints(PROCESS_STAGES.map((_,i)=>path.getPointAtLength(length*i/3)))},[]);
+useEffect(()=>{const media=matchMedia('(min-width:1024px)'),change=()=>setDesktop(media.matches);media.addEventListener('change',change);return()=>media.removeEventListener('change',change)},[]);
+useEffect(()=>{measure();let timer=0;const observer=new ResizeObserver(()=>{clearTimeout(timer);timer=window.setTimeout(measure,100)});if(outerRef.current)observer.observe(outerRef.current);return()=>{clearTimeout(timer);observer.disconnect()}},[desktop,measure]);
+useEffect(()=>setSeen(old=>old.has(active)?old:new Set(old).add(active)),[active]);
+useMotionValueEvent(reduced?scrollYProgress:progress,'change',value=>{const p=Math.max(0,Math.min(1,value));if(desktop)setActive(Math.min(3,Math.floor(p*3+.0001)));const path=pathRef.current,dot=dotRef.current;if(path)path.style.strokeDashoffset=`${1-p}`;if(path&&dot&&!reduced){const pt=path.getPointAtLength(path.getTotalLength()*p);dot.style.transform=`translate3d(${pt.x}px,${pt.y}px,0)`}});
+useEffect(()=>{if(desktop)return;const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting)setActive(Number((entry.target as HTMLElement).dataset.index))}),{rootMargin:'-45% 0px -45% 0px'});itemRefs.current.forEach(item=>item&&observer.observe(item));return()=>observer.disconnect()},[desktop]);
+const goTo=(index:number)=>{setActive(index);setFocus(index);if(!desktop||reduced)itemRefs.current[index]?.scrollIntoView({block:'center',behavior:reduced?'auto':'smooth'});else if(outerRef.current){const top=scrollY+outerRef.current.getBoundingClientRect().top,distance=outerRef.current.offsetHeight-innerHeight;scrollTo({top:top+distance*index/3,behavior:'smooth'})}};
+const onKey=(event:React.KeyboardEvent,index:number)=>{let next=index;if(['ArrowRight','ArrowDown'].includes(event.key))next=Math.min(3,index+1);else if(['ArrowLeft','ArrowUp'].includes(event.key))next=Math.max(0,index-1);else if(event.key==='Home')next=0;else if(event.key==='End')next=3;else return;event.preventDefault();setFocus(next);buttonRefs.current[next]?.focus()};
+return <section ref={outerRef} id="process" className={`process-section${desktop&&!reduced?' is-pinned':''}`} style={{'--process-scroll':`${100+SCROLL_PER_STAGE_SVH*3}svh`} as React.CSSProperties}><div className="process-sticky"><span className="process-spotlight" aria-hidden="true"/><AnimatePresence initial={false}><motion.span key={active} className={`process-backdrop-number process-backdrop-number--${active+1}`} initial={{opacity:0,y:reduced?0:24}} animate={{opacity:1,y:0}} exit={{opacity:0,y:reduced?0:-24}} transition={{duration:reduced?.15:.4}} aria-hidden="true">{PROCESS_STAGES[active].step}</motion.span></AnimatePresence><div className="container process-container">
+<header className="process-header"><p className="nurtive-kicker">How an engagement runs</p><h2>Four stages, always in this order.</h2><p>Strategy before design before build is the only sequence that eliminates rework and ships on clear timelines.</p></header>
+<nav className="process-journey" aria-label="Engagement stages"><svg className="process-path" viewBox={desktop?'0 0 1000 440':'0 0 100 1120'} preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="process-gradient" x1="0" y1="1" x2="1" y2="0"><stop stopColor="#c9f26b"/><stop offset="1" stopColor="#9b8cff"/></linearGradient></defs><path className="process-path__base" d={desktop?DESKTOP_PATH:MOBILE_PATH}/><path ref={pathRef} className="process-path__fill" pathLength="1" d={desktop?DESKTOP_PATH:MOBILE_PATH}/>{!reduced&&<g ref={dotRef} className="process-traveler"><circle r="13"/><circle r="5"/></g>}</svg>
+<ol>{PROCESS_STAGES.map((stage,index)=>{const current=index===active,passed=index<active,point=points[index];return <li key={stage.step} ref={node=>{itemRefs.current[index]=node}} data-index={index} className={`process-stage process-stage--${index+1}${current?' is-current':''}${passed?' is-passed':''}${seen.has(index)||reduced?' is-revealed':''}`} style={desktop&&point?{'--node-x':`${point.x/10}%`,'--node-y':`${point.y/4.4}%`} as React.CSSProperties:undefined}><button ref={node=>{buttonRefs.current[index]=node}} className="process-node" type="button" data-cursor="go" tabIndex={focus===index?0:-1} aria-current={current?'step':undefined} aria-label={`Stage ${index+1}: ${stage.title}`} onClick={()=>goTo(index)} onKeyDown={e=>onKey(e,index)}>{stage.step}</button><span className="process-connector" aria-hidden="true"/><div className="process-stage__content"><span className="process-week">{stage.duration}</span><div className="process-title-row"><span className="process-title-mask"><button type="button" data-cursor="go" tabIndex={-1} onClick={()=>goTo(index)}><span>{stage.title}</span></button></span><StageIcon index={index} active={current} drawn={seen.has(index)}/></div><p className="process-description">{stage.description}</p><div className="process-output"><span className="process-output__line"/><small>Output</small><strong>{stage.deliverable}</strong></div></div></li>})}</ol></nav><p className="visually-hidden" aria-live="polite">Stage {active+1} of 4: {PROCESS_STAGES[active].title}</p></div></div></section>};

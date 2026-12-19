@@ -1,304 +1,69 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { ArrowDown, ArrowRight } from 'lucide-react';
-import { motion, useScroll, useTransform } from 'motion/react';
+import { motion, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react';
 import { CLIENT_LOGOS } from '../data/nurtiveData';
 import { AnimatedCounter, EASE_OUT_EXPO } from './MotionPrimitives';
 
-interface HeroSectionProps {
-  onNavigate: (sectionId: string) => void;
-}
+interface HeroSectionProps { onNavigate: (sectionId: string) => void }
+
+const reveal = (delay: number) => ({
+  initial: { opacity: 0, y: 20 }, animate: { opacity: 1, y: 0 },
+  transition: { duration: .7, delay, ease: EASE_OUT_EXPO },
+});
 
 export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate }) => {
-  const [hasScrolled, setHasScrolled] = useState(false);
-  const { scrollY } = useScroll();
-  const auraY = useTransform(scrollY, [0, 500], [0, -35]);
+  const hero = useRef<HTMLElement>(null);
+  const marquee = useRef<HTMLDivElement>(null);
+  const reducedMotion = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: hero, offset: ['start start', 'end start'] });
+  const smoothProgress = useSpring(scrollYProgress, { stiffness: 90, damping: 24, mass: .35 });
+  const copyY = useTransform(smoothProgress, [0, 1], [0, reducedMotion ? 0 : -48]);
+  const stageY = useTransform(smoothProgress, [0, 1], [0, reducedMotion ? 0 : -24]);
+  const contentOpacity = useTransform(smoothProgress, [0, .76, 1], [1, 1, reducedMotion ? 1 : .2]);
+  const violetY = useTransform(smoothProgress, [0, 1], [0, reducedMotion ? 0 : 140]);
+  const limeY = useTransform(smoothProgress, [0, 1], [0, reducedMotion ? 0 : -90]);
 
   useEffect(() => {
-    const onScroll = () => setHasScrolled(window.scrollY > 40);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+    const root = marquee.current;
+    if (!root || reducedMotion) return;
+    let rateFrame = 0, currentRate = 1, targetRate = 1;
+    const easeRate = () => {
+      currentRate += (targetRate - currentRate) * .08;
+      root.getAnimations({ subtree: true }).forEach(animation => { animation.playbackRate = currentRate; });
+      if (Math.abs(targetRate - currentRate) > .005) rateFrame = requestAnimationFrame(easeRate);
+    };
+    const setRate = (rate: number) => { targetRate = rate; cancelAnimationFrame(rateFrame); rateFrame = requestAnimationFrame(easeRate); };
+    const enter = () => setRate(.34), leave = () => setRate(1);
+    root.addEventListener('pointerenter', enter); root.addEventListener('pointerleave', leave);
+    return () => { cancelAnimationFrame(rateFrame); root.removeEventListener('pointerenter', enter); root.removeEventListener('pointerleave', leave); };
+  }, [reducedMotion]);
 
-  return (
-    <>
-      <section
-        id="top"
-        className="position-relative overflow-hidden"
-        style={{
-          paddingTop: 'clamp(7.5rem, 13vw, 10.5rem)',
-          paddingBottom: 'clamp(4.5rem, 8vw, 6.5rem)',
-        }}
-      >
-        {/* Subtle ambient violet/lime aura with scroll parallax */}
-        <motion.div
-          aria-hidden="true"
-          className="position-absolute pointer-events-none"
-          style={{
-            top: '-16%',
-            right: '-6%',
-            width: '620px',
-            height: '620px',
-            borderRadius: '50%',
-            background:
-              'radial-gradient(circle, rgba(162, 150, 248, 0.18) 0%, rgba(200, 232, 123, 0.06) 45%, transparent 70%)',
-            filter: 'blur(48px)',
-            y: auraY,
-          }}
-        />
+  const line = (copy: string, delay: number) => <span className="headline-mask"><motion.span
+    initial={{ y: reducedMotion ? 0 : '110%' }} animate={{ y: 0 }}
+    transition={{ duration: reducedMotion ? 0 : .9, delay: reducedMotion ? 0 : delay, ease: EASE_OUT_EXPO }}
+    >{copy}</motion.span></span>;
+  const firstLogoRow = CLIENT_LOGOS.slice(3, 6);
+  const secondLogoRow = CLIENT_LOGOS.slice(0, 3);
 
-        <div className="container position-relative" style={{ zIndex: 2 }}>
-          <div className="row align-items-center g-5">
-            <div className="col-12 col-lg-8">
-              <h1
-                className="font-display fw-bold mb-0"
-                style={{
-                  fontSize: 'clamp(2.65rem, 6vw, 4.75rem)',
-                  lineHeight: 0.98,
-                  letterSpacing: '-0.028em',
-                  color: 'var(--nurtive-ink)',
-                  textWrap: 'balance',
-                }}
-              >
-                <motion.span
-                  className="d-block"
-                  initial={{ opacity: 0, y: 22 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.6, delay: 0.04, ease: EASE_OUT_EXPO }}
-                >
-                  We build brands
-                </motion.span>
-                <motion.span
-                  className="d-block"
-                  initial={{ opacity: 0, y: 22 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.6, delay: 0.12, ease: EASE_OUT_EXPO }}
-                >
-                  that outgrow
-                </motion.span>
-                <motion.span
-                  className="d-block"
-                  initial={{ opacity: 0, y: 22 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.6, delay: 0.2, ease: EASE_OUT_EXPO }}
-                >
-                  their <span className="nurtive-lime-gradient">category.</span>
-                </motion.span>
-              </h1>
-
-              <motion.p
-                initial={{ opacity: 0, y: 18 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.62, delay: 0.28, ease: EASE_OUT_EXPO }}
-                className="mt-4 mb-0"
-                style={{
-                  maxWidth: '37rem',
-                  fontSize: 'clamp(1.05rem, 1.3vw, 1.18rem)',
-                  lineHeight: 1.65,
-                  color: 'var(--nurtive-muted)',
-                }}
-              >
-                Nurtive is a brand growth partner for ambitious companies. We work across marketing,
-                branding and website — the three levers that actually move growth — from first idea
-                to final launch.
-              </motion.p>
-
-              <motion.div
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.62, delay: 0.36, ease: EASE_OUT_EXPO }}
-                className="d-flex flex-wrap align-items-center gap-3 mt-4 pt-2"
-              >
-                <motion.button
-                  type="button"
-                  whileHover={{ y: -2 }}
-                  whileTap={{ scale: 0.97 }}
-                  onClick={() => onNavigate('contact')}
-                  className="btn-nurtive-lime"
-                >
-                  Start a project
-                  <ArrowRight size={16} />
-                </motion.button>
-                <motion.button
-                  type="button"
-                  whileHover={{ y: -2 }}
-                  whileTap={{ scale: 0.97 }}
-                  onClick={() => onNavigate('work')}
-                  className="btn-nurtive-outline"
-                >
-                  See our work
-                </motion.button>
-              </motion.div>
-            </div>
-
-            {/* Architectural Orbital Geometry on Desktop (Balances 1440px Frame without Competing) */}
-            <div className="col-lg-4 d-none d-lg-flex justify-content-end">
-              <motion.div
-                initial={{ opacity: 0, scale: 0.94 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.8, delay: 0.24, ease: EASE_OUT_EXPO }}
-                className="position-relative d-flex align-items-center justify-content-center"
-                style={{ width: '340px', height: '340px' }}
-                aria-hidden="true"
-              >
-                <div
-                  className="position-absolute rounded-circle"
-                  style={{
-                    width: '280px',
-                    height: '280px',
-                    background:
-                      'radial-gradient(circle, rgba(200, 232, 123, 0.14) 0%, rgba(162, 150, 248, 0.1) 48%, transparent 72%)',
-                    filter: 'blur(24px)',
-                  }}
-                />
-                <svg width="320" height="320" viewBox="0 0 320 320" fill="none">
-                  <circle
-                    cx="160"
-                    cy="160"
-                    r="138"
-                    stroke="rgba(200, 232, 123, 0.16)"
-                    strokeWidth="1"
-                    strokeDasharray="4 6"
-                  />
-                  <ellipse
-                    cx="160"
-                    cy="160"
-                    rx="118"
-                    ry="62"
-                    stroke="rgba(200, 232, 123, 0.36)"
-                    strokeWidth="1.25"
-                    transform="rotate(24 160 160)"
-                  />
-                  <ellipse
-                    cx="160"
-                    cy="160"
-                    rx="118"
-                    ry="62"
-                    stroke="rgba(162, 150, 248, 0.38)"
-                    strokeWidth="1.25"
-                    transform="rotate(-24 160 160)"
-                  />
-                  <ellipse
-                    cx="160"
-                    cy="160"
-                    rx="112"
-                    ry="58"
-                    stroke="rgba(210, 204, 255, 0.24)"
-                    strokeWidth="1.1"
-                    transform="rotate(86 160 160)"
-                  />
-                  <circle cx="160" cy="160" r="32" fill="rgba(9, 13, 69, 0.92)" stroke="rgba(200, 232, 123, 0.42)" strokeWidth="1.2" />
-                  <circle cx="160" cy="160" r="8" fill="#c8e87b" />
-                  <circle cx="268" cy="108" r="6" fill="#a296f8" />
-                  <circle cx="66" cy="212" r="5" fill="#d2ccff" />
-                </svg>
-              </motion.div>
-            </div>
-          </div>
-
-          {/* 3-Column Metrics Strip preserved from Nurtive Hero + Scroll Cue */}
-          <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65, delay: 0.44, ease: EASE_OUT_EXPO }}
-            className="row align-items-end justify-content-between mt-5 pt-4"
-            style={{ borderTop: '1px solid var(--nurtive-hair)', marginTop: '4rem' }}
-          >
-            <div className="col-12 col-lg-9">
-              <div className="row g-4">
-                <div className="col-12 col-sm-4">
-                  <p
-                    className="font-display fw-bold mb-1 tabular-nums"
-                    style={{ fontSize: 'clamp(1.85rem, 3vw, 2.5rem)', lineHeight: 1.1, color: '#c8e87b' }}
-                  >
-                    <AnimatedCounter target={3.4} decimals={1} suffix="×" />
-                  </p>
-                  <p className="mb-0" style={{ fontSize: '0.875rem', color: 'var(--nurtive-muted)' }}>
-                    Average ROAS across live clients
-                  </p>
-                </div>
-
-                <div className="col-12 col-sm-4">
-                  <p
-                    className="font-display fw-bold mb-1 tabular-nums"
-                    style={{ fontSize: 'clamp(1.85rem, 3vw, 2.5rem)', lineHeight: 1.1, color: '#a296f8' }}
-                  >
-                    <AnimatedCounter target={120} suffix="+" />
-                  </p>
-                  <p className="mb-0" style={{ fontSize: '0.875rem', color: 'var(--nurtive-muted)' }}>
-                    Brands nurtured since 2019
-                  </p>
-                </div>
-
-                <div className="col-12 col-sm-4">
-                  <p
-                    className="font-display fw-bold mb-1 tabular-nums"
-                    style={{ fontSize: 'clamp(1.85rem, 3vw, 2.5rem)', lineHeight: 1.1, color: 'var(--nurtive-ink)' }}
-                  >
-                    <AnimatedCounter target={18} suffix=" days" />
-                  </p>
-                  <p className="mb-0" style={{ fontSize: '0.875rem', color: 'var(--nurtive-muted)' }}>
-                    Average time to first launch
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div className="col-auto d-none d-lg-flex">
-              <motion.button
-                type="button"
-                onClick={() => onNavigate('work')}
-                animate={{ y: hasScrolled ? 6 : [0, 4, 0] }}
-                transition={{
-                  y: hasScrolled
-                    ? { duration: 0.25 }
-                    : { duration: 2.2, repeat: Infinity, ease: 'easeInOut' },
-                }}
-                className="border-0 bg-transparent d-inline-flex align-items-center gap-2 px-0 py-1"
-                style={{
-                  color: 'var(--nurtive-muted)',
-                  fontSize: '0.8125rem',
-                  opacity: hasScrolled ? 0 : 0.85,
-                  transition: 'opacity 250ms ease',
-                  pointerEvents: hasScrolled ? 'none' : 'auto',
-                  cursor: 'pointer',
-                }}
-              >
-                <span>Scroll</span>
-                <ArrowDown size={14} />
-              </motion.button>
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Client Logo Marquee Strip */}
-      <section
-        aria-label="Partner brands"
-        className="nurtive-marquee-wrap overflow-hidden py-4"
-        style={{
-          backgroundColor: 'rgba(6, 9, 54, 0.8)',
-          borderTop: '1px solid var(--nurtive-hair)',
-          borderBottom: '1px solid var(--nurtive-hair)',
-        }}
-      >
-        <div className="nurtive-marquee-track">
-          {[0, 1, 2].map((copyIdx) => (
-            <div
-              key={copyIdx}
-              aria-hidden={copyIdx > 0}
-              className="d-flex align-items-center gap-5 pe-5 font-display fw-medium"
-              style={{ fontSize: '1.25rem', color: 'rgba(239, 241, 255, 0.46)' }}
-            >
-              {CLIENT_LOGOS.map((brand) => (
-                <span key={`${copyIdx}-${brand}`} className="whitespace-nowrap px-3">
-                  {brand}
-                </span>
-              ))}
-            </div>
-          ))}
-        </div>
-      </section>
-    </>
-  );
+  return <section id="top" ref={hero} className="hero-premium">
+    <motion.div style={{ y: violetY }} className="hero-blob hero-blob--violet"/><motion.div style={{ y: limeY }} className="hero-blob hero-blob--lime"/><div className="hero-dot-grid" aria-hidden="true"/>
+    <motion.div style={{ opacity: contentOpacity }} className="container hero-shell">
+      <div className="hero-layout">
+        <motion.div style={{ y: copyY }} className="hero-copy">
+          <motion.div {...reveal(.42)} className="hero-badge"><i/>Now booking Q1 2027</motion.div>
+          <h1>{line('We build brands', .05)}{line('that outgrow', .18)}<span className="headline-mask"><motion.span initial={{ y: reducedMotion ? 0 : '110%' }} animate={{ y: 0 }} transition={{ duration: reducedMotion ? 0 : .9, delay: reducedMotion ? 0 : .31, ease: EASE_OUT_EXPO }}>their <span className="hero-gradient">category.</span></motion.span></span></h1>
+          <motion.p {...reveal(.52)} className="hero-lede">Nurtive is a brand growth partner for ambitious companies. We work across marketing, branding and website — the three levers that actually move growth — from first idea to final launch.</motion.p>
+          <motion.div {...reveal(.62)} className="hero-actions"><button data-magnetic onClick={() => onNavigate('contact')} className="btn-nurtive-lime">Book a free call <span className="cta-arrow"><ArrowRight size={16}/></span></button><button onClick={() => onNavigate('work')} className="btn-nurtive-outline">See our work</button></motion.div>
+        </motion.div>
+        <motion.div style={{ y: stageY }} className="orbit-scroll-layer"><motion.div {...reveal(.45)} data-tilt data-tilt-max="6" className="orbit-stage" aria-label="Animated growth orbit illustration">
+          <svg className="orbit-svg" viewBox="0 0 440 440" role="img"><circle className="orbit-outer" cx="220" cy="220" r="178"/><circle className="orbit-core" cx="220" cy="220" r="52"/><circle className="orbit-pulse" cx="220" cy="220" r="9"/><g className="orbit-spin orbit-spin--a"><ellipse className="orbit-lavender" cx="220" cy="220" rx="84" ry="174"/><circle className="electron electron--lavender" cx="220" cy="46" r="7"/></g><g className="orbit-spin orbit-spin--b" transform="rotate(-18 220 220)"><ellipse className="orbit-lime" cx="220" cy="220" rx="174" ry="76"/><circle className="electron electron--lime" cx="394" cy="220" r="6"/></g></svg>
+          <div className="orbit-card orbit-card--traffic"><strong>+248%</strong><span>Organic traffic<br/>in 90 days</span></div><div className="orbit-card orbit-card--launch"><span>Launch ready</span><strong>Brand, site<br/>and campaign</strong></div>
+        </motion.div></motion.div>
+      </div>
+      <motion.div {...reveal(.72)} className="hero-stats"><div><strong><AnimatedCounter target={3.4} decimals={1} suffix="x" duration={1800}/></strong><span>Average ROAS across live clients</span></div><div><strong><AnimatedCounter target={120} suffix="+" duration={1800}/></strong><span>Brands nurtured since 2019</span></div><div><strong><AnimatedCounter target={18} suffix=" days" duration={1800}/></strong><span>Average time to first launch</span></div><button onClick={() => onNavigate('work')}>Scroll <ArrowDown size={15}/></button></motion.div>
+    </motion.div>
+    <div className="container brand-strip-wrap"><motion.section ref={marquee} className="brand-strip" initial={{ opacity: reducedMotion ? 1 : 0, y: reducedMotion ? 0 : 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .3 }} transition={{ duration: reducedMotion ? 0 : .7, ease: EASE_OUT_EXPO }}>
+      <p>Trusted by 120+ growing brands</p><div className="brand-strip__mask"><div className="brand-strip__rows"><div className="brand-strip__track brand-strip__track--left">{[...firstLogoRow, ...firstLogoRow].map((brand, i) => <span key={`left-${brand}-${i}`}>{brand}</span>)}</div><div className="brand-strip__track brand-strip__track--right">{[...secondLogoRow, ...secondLogoRow].map((brand, i) => <span key={`right-${brand}-${i}`}>{brand}</span>)}</div></div></div>
+    </motion.section></div>
+  </section>;
 };
