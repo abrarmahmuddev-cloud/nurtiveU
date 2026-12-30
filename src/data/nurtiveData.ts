@@ -106,12 +106,13 @@ export const HERO_METRICS = [
 ];
 
 export const CLIENT_LOGOS = [
-  'Solace & Co.',
-  'Kindred Goods',
-  'Hearth & Home',
-  'Loopline Studio',
-  'Verdant Supply',
-  'Palette Union',
+  'Lucky Electronics',
+  'Roast & Melt',
+  'KGR Shop',
+  'Brozzo',
+  'Mouraz',
+  'Wednesday',
+  
 ];
 
 export const PORTFOLIO_PROJECTS: ProjectCase[] = [
@@ -300,7 +301,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     accent: 'lime',
   },
   {
-    id: 'nusrat',
+    id: '',
     initials: 'NJ',
     name: 'Nusrat Jahan',
     role: 'Creative Director',

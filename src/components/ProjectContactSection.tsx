@@ -480,7 +480,7 @@ function Scheduler({
               data-magnetic
               data-cursor="book"
             >
-              {busy ? "SendingÃ¢â‚¬Â¦" : "Send request"}
+             {busy ? "Sending\u2026" : "Send request"}
             </button>
           </motion.form>
         )}
@@ -494,7 +494,7 @@ function Scheduler({
           data-cursor="book"
           onClick={() => setOpen(true)}
         >
-          {chosen ? `Request ${fmt(chosen.start, zone)} Ã¢â€ â€™` : "Choose a time"}
+          {chosen ? `Request ${fmt(chosen.start, zone)} \u2192` : "Choose a time"}
         </button>
       )}
       <p className="request-footnote">
@@ -634,7 +634,7 @@ export function ProjectContactSection({
             </span>
             <span>
               <strong>Baseem Wazid</strong>
-              <small>Founder Ã‚Â· replies within one business day</small>
+             <small>Founder {"\u00B7"} replies within one business day</small>
             </span>
           </div>
           <button
@@ -642,7 +642,7 @@ export function ProjectContactSection({
             type="button"
             onClick={() => brief()}
           >
-            Prefer email? Send a brief Ã¢â€ â€™
+            Prefer email? Send a brief {"\u2192"}
           </button>
         </motion.div>
         <motion.div
@@ -776,7 +776,7 @@ export function ProjectContactSection({
                     required
                     value={details}
                     onChange={(e) => setDetails(e.target.value)}
-                    placeholder="Tell us about your brand, timeline, and growth goalsÃ¢â‚¬Â¦"
+                    placeholder={"Tell us about your brand, timeline, and growth goals\u2026"}
                   />
                 </label>
                 {error && (

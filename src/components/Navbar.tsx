@@ -5,7 +5,7 @@ import { ArrowRight } from 'lucide-react';
 export interface NavSectionItem { id: string; label: string }
 const NAV_ITEMS: NavSectionItem[] = [{ id: 'work', label: 'Portfolio' }, { id: 'services', label: 'Services' }, { id: 'process', label: 'Process' }, { id: 'about', label: 'About' }];
 interface NavbarProps { activeSection: string; onNavigate: (sectionId: string) => void }
-const LOGO_DIMENSIONS = { nav: { width: 126, height: 42 }, footer: { width: 148, height: 66 }, curtain: { width: 260, height: 116 } };
+const LOGO_DIMENSIONS = { nav: { width: 156, height: 52 }, footer: { width: 148, height: 66 }, curtain: { width: 260, height: 116 } };
 
 export const NurtiveLogoMark: React.FC<{ variant?: keyof typeof LOGO_DIMENSIONS; className?: string }> = ({ variant = 'nav', className = '' }) => {
   const { width, height } = LOGO_DIMENSIONS[variant];

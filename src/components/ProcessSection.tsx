@@ -3,7 +3,7 @@ import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScro
 
 type ProcessStage = { step:string; title:string; duration:string; description:string; deliverable:string };
 const PROCESS_STAGES:ProcessStage[]=[
-{step:'01',title:'Discover',duration:'Week 1',description:'Audit the business, the category, and the current brand â€” pinpointing exactly where growth is stuck and why.',deliverable:'Category & funnel diagnostic.'},
+{step:'01',title:'Discover',duration:'Week 1',description:'Audit the business, the category, and the current brand pinpointing exactly where growth is stuck and why.',deliverable:'Category & funnel diagnostic.'},
 {step:'02',title:'Define',duration:'Week 2',description:'Lock in positioning, core messaging, and measurable success metrics before a single pixel is designed.',deliverable:'Positioning & architecture brief.'},
 {step:'03',title:'Design & Build',duration:'Weeks 3â€“5',description:'Identity, website, and launch campaigns come together in parallel and are reviewed together as one unified system.',deliverable:'Brand kit, live site & launch assets.'},
 {step:'04',title:'Launch & Grow',duration:'Ongoing',description:'Ship with clean instrumentation, then stay on as a growth partner â€” reading live cohort data and iterating monthly.',deliverable:'Monthly sprints & performance loops.'}];
