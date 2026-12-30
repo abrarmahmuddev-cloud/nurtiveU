@@ -142,8 +142,8 @@ export const ContactFooterSection: React.FC<ContactFooterSectionProps> = ({
           <Reveal direction="left" distance={52}>
             <div className="booking-story">
               <p className="nurtive-kicker">Start a project</p>
-              <h2>Let’s build what your category <em>hasn’t seen yet.</em></h2>
-              <p className="booking-intro">Choose a focused consultation or send the details in your own time. Every conversation starts with senior strategy—not a sales script.</p>
+              <h2>Letâ€™s build what your category <em>hasnâ€™t seen yet.</em></h2>
+              <p className="booking-intro">Choose a focused consultation or send the details in your own time. Every conversation starts with senior strategyâ€”not a sales script.</p>
 
               <div className="booking-next">
                 <p className="booking-label">What happens next</p>
@@ -177,7 +177,7 @@ export const ContactFooterSection: React.FC<ContactFooterSectionProps> = ({
                 </motion.div> : submitted ? <motion.div id="booking-message" role="tabpanel" key="submitted" className="booking-submitted" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}><CheckCircle2 /><h3>Your email draft is ready.</h3><p>We opened your email app with the brief addressed to Nurtive. The message is only sent after you review and send it there.</p><button type="button" className="btn-nurtive-outline" onClick={handleResetForm}>Prepare another brief</button></motion.div> : <motion.form id="booking-message" role="tabpanel" key="message" className="booking-form" initial={reduced ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: reduced ? 0 : .3 }} onSubmit={handleSubmit} noValidate>
                   <div className="booking-form__row"><label><span>Name</span><input id="contact-name" type="text" required value={name} onChange={event => setName(event.target.value)} placeholder="Your name" /></label><label><span>Work email</span><input type="email" required value={email} onChange={event => setEmail(event.target.value)} placeholder="you@company.com" /></label></div>
                   <label><span>What do you need help with?</span><select value={discipline} onChange={event => setDiscipline(event.target.value)}><option>Marketing + Branding + Website</option><option>Free Brand Audit</option><option>Marketing</option><option>Branding</option><option>Website</option><option>Brand &amp; Web Care (Monthly Retainer)</option><option>Full Growth Partner (Monthly Retainer)</option><option>Brand &amp; Web Care (Launch Sprint)</option><option>Full Growth Partner (Launch Sprint)</option>{preselectedScope && !['Marketing + Branding + Website','Free Brand Audit','Marketing','Branding','Website','Brand & Web Care (Monthly Retainer)','Full Growth Partner (Monthly Retainer)','Brand & Web Care (Launch Sprint)','Full Growth Partner (Launch Sprint)'].includes(preselectedScope) && <option>{preselectedScope}</option>}</select></label>
-                  <label><span>Project brief</span><textarea rows={discipline === 'Free Brand Audit' ? 7 : 4} required value={details} onChange={event => setDetails(event.target.value)} placeholder="Tell us about your brand, timeline, and growth goals…" /></label>
+                  <label><span>Project brief</span><textarea rows={discipline === 'Free Brand Audit' ? 7 : 4} required value={details} onChange={event => setDetails(event.target.value)} placeholder="Tell us about your brand, timeline, and growth goalsâ€¦" /></label>
                   {formError && <p className="booking-form__error" role="alert">{formError}</p>}
                   <button type="submit" className="btn-nurtive-lime magnetic booking-primary" data-magnetic>Prepare email brief <ArrowRight /></button><p className="booking-form__note">This opens your email app. Nothing is submitted automatically.</p>
                 </motion.form>}
@@ -335,7 +335,7 @@ export const ContactFooterSection: React.FC<ContactFooterSectionProps> = ({
                           }}
                         >
                           <span className="font-mono-num" style={{ fontSize: '0.75rem', color: 'var(--nurtive-muted)' }}>
-                            Google Calendar · Appointment Schedule
+                            Google Calendar Â· Appointment Schedule
                           </span>
                           <span style={{ fontSize: '0.75rem', color: 'var(--nurtive-lime)' }}>
                             Live availability
@@ -360,7 +360,7 @@ export const ContactFooterSection: React.FC<ContactFooterSectionProps> = ({
                       >
                         <CheckCircle2 size={36} className="mb-3" style={{ color: 'var(--nurtive-lime)' }} />
                         <h3 className="font-display fw-bold fs-3 mb-2">
-                          Thanks, {name} — your inquiry is in.
+                          Thanks, {name} â€” your inquiry is in.
                         </h3>
                         <p className="mb-4" style={{ color: 'var(--nurtive-muted)', lineHeight: 1.65 }}>
                           We have logged your brief for <strong style={{ color: 'var(--nurtive-ink)' }}>{discipline}</strong> and will follow up at{' '}
@@ -524,7 +524,7 @@ export const ContactFooterSection: React.FC<ContactFooterSectionProps> = ({
                 <NurtiveLogoMark variant="footer" />
               </a>
               <p className="mt-3 mb-0" style={{ color: 'var(--nurtive-muted)', fontSize: '0.9rem', maxWidth: '18rem', lineHeight: 1.6 }}>
-                A brand growth partner for ambitious companies — marketing, branding and website, under one roof.
+                A brand growth partner for ambitious companies â€” marketing, branding and website, under one roof.
               </p>
             </div>
 
@@ -534,7 +534,7 @@ export const ContactFooterSection: React.FC<ContactFooterSectionProps> = ({
               </p>
               <ul className="list-unstyled d-flex flex-column gap-2 mb-0" style={{ fontSize: '0.925rem' }}>
                 {[
-                  { id: 'work', label: 'Work' },
+                  { id: 'work', label: 'Portfolio' },
                   { id: 'services', label: 'Services' },
                   { id: 'about', label: 'About' },
                 ].map((link) => (
@@ -589,7 +589,7 @@ export const ContactFooterSection: React.FC<ContactFooterSectionProps> = ({
               </p>
               {newsletterJoined ? (
                 <p className="mb-0" style={{ color: 'var(--nurtive-lime)', fontSize: '0.925rem' }}>
-                  Subscribed — welcome in.
+                  Subscribed â€” welcome in.
                 </p>
               ) : (
                 <form onSubmit={handleNewsletter} className="d-flex gap-2">
@@ -619,7 +619,7 @@ export const ContactFooterSection: React.FC<ContactFooterSectionProps> = ({
             className="pt-4 d-flex flex-wrap align-items-center justify-content-between gap-3"
             style={{ borderTop: '1px solid var(--nurtive-hair)', fontSize: '0.85rem', color: 'var(--nurtive-muted)' }}
           >
-            <p className="mb-0">© 2026 Nurtive. All rights reserved.</p>
+            <p className="mb-0">Â© 2026 Nurtive. All rights reserved.</p>
             <p className="mb-0">Brand growth partner</p>
           </div>
         </div>

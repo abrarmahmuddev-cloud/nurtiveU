@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { ArrowRight } from 'lucide-react';
 
 export interface NavSectionItem { id: string; label: string }
-const NAV_ITEMS: NavSectionItem[] = [{ id: 'work', label: 'Work' }, { id: 'services', label: 'Services' }, { id: 'process', label: 'Process' }, { id: 'about', label: 'About' }];
+const NAV_ITEMS: NavSectionItem[] = [{ id: 'work', label: 'Portfolio' }, { id: 'services', label: 'Services' }, { id: 'process', label: 'Process' }, { id: 'about', label: 'About' }];
 interface NavbarProps { activeSection: string; onNavigate: (sectionId: string) => void }
 const LOGO_DIMENSIONS = { nav: { width: 126, height: 42 }, footer: { width: 148, height: 66 }, curtain: { width: 260, height: 116 } };
 
@@ -24,6 +24,14 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onNavigate }) => 
     update(); addEventListener('scroll', onScroll, { passive: true }); return () => { removeEventListener('scroll', onScroll); cancelAnimationFrame(frame); };
   }, [mobileOpen]);
   useEffect(() => { document.body.classList.toggle('menu-open', mobileOpen); const key = (e: KeyboardEvent) => { if (e.key === 'Escape') setMobileOpen(false); }; addEventListener('keydown', key); return () => { document.body.classList.remove('menu-open'); removeEventListener('keydown', key); }; }, [mobileOpen]);
+  useEffect(() => {
+    let frame = 0;
+    const measure = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(() => pointAt(activeSection)); };
+    window.addEventListener('resize', measure);
+    document.fonts?.ready.then(measure);
+    measure();
+    return () => { window.removeEventListener('resize', measure); cancelAnimationFrame(frame); };
+  }, [activeSection]);
 
   const pointAt = (id?: string) => { const el = id ? links.current[id] : null, box = capsuleRef.current; if (!el || !box) return setIndicator(v => ({ ...v, opacity: 0 })); const a = el.getBoundingClientRect(), b = box.getBoundingClientRect(); setIndicator({ left: a.left - b.left, width: a.width, opacity: 1 }); };
   const navigate = (e: React.MouseEvent, id: string) => { e.preventDefault(); setMobileOpen(false); onNavigate(id); };

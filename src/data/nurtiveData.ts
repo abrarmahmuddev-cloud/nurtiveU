@@ -17,6 +17,9 @@ export interface ProjectCase {
   deliverables: string[];
   results: { label: string; value: string }[];
   image?: string;
+  video?: { mp4: string; webm?: string; poster?: string; captions?: string };
+  liveUrl?: string;
+  attribution?: string;
   visualTheme: {
     gradient: string;
     accentHex: string;
@@ -52,12 +55,11 @@ export interface TeamMember {
 }
 
 export interface TestimonialItem {
-  id: string;
+  brand: string;
+  person: string;
+  engagement: string;
+  services: string[];
   quote: string;
-  author: string;
-  role: string;
-  company: string;
-  outcome: string;
 }
 
 export interface ProcessStage {
@@ -99,8 +101,8 @@ export interface JournalPost {
 
 export const HERO_METRICS = [
   { value: '3.4×', label: 'Average ROAS across live clients', color: '#c8e87b' },
-  { value: '120+', label: 'Brands nurtured since 2019', color: '#a296f8' },
-  { value: '18 days', label: 'Average time to first launch', color: '#eff1ff' },
+  { value: '50+', label: 'Brands nurtured since 2021', color: '#a296f8' },
+  { value: '21 days', label: 'Average time to first launch', color: '#eff1ff' },
 ];
 
 export const CLIENT_LOGOS = [
@@ -114,182 +116,55 @@ export const CLIENT_LOGOS = [
 
 export const PORTFOLIO_PROJECTS: ProjectCase[] = [
   {
-    id: 'kindred-goods',
-    index: '01',
-    client: 'Kindred Goods',
-    domain: 'kindredgoods.co',
-    discipline: 'Branding',
-    pillar: 'branding',
-    year: '2026',
-    metric: '+64% brand recall',
-    metricAccent: 'lime',
-    headline: 'A tactile identity relaunch for a home-goods maker outgrowing its first look.',
-    summary:
-      'Kindred Goods had strong repeat buyers but blended into crowded retail shelves. We rebuilt their positioning, packaging architecture, and visual voice around quiet architectural utility.',
-    challenge:
-      'Their original identity lacked consistency between packaging, retail signage, and digital ads, driving up acquisition costs on paid social.',
-    approach:
-      'We unified typography, stoneware-inspired colour hierarchy, and a modular packaging grid paired with a streamlined storefront launch.',
-    deliverables: ['Brand Positioning', 'Visual Identity System', 'Packaging Architecture', 'Art Direction'],
-    results: [
-      { label: 'Unaided Brand Recall', value: '+64%' },
-      { label: 'Retail Sell-Through', value: '+41%' },
-      { label: 'Repeat Order Rate', value: '52%' },
-    ],
-    image: '/src/assets/images/work_kindred_goods_1796321581445.jpg',
-    visualTheme: {
-      gradient: 'linear-gradient(135deg, #101936 0%, #030527 100%)',
-      accentHex: '#c8e87b',
-      layoutTag: 'Identity & Packaging',
-    },
+    id: 'lucky-electronics', index: '01', client: 'Lucky Electronics', domain: 'luckyelectronicsbd.com', discipline: 'Electronics & Gadgets', pillar: 'website', year: '', metric: 'Electronics & Gadgets', metricAccent: 'lime',
+    headline: 'A bilingual e-commerce platform for electronics, gadgets and tech accessories.',
+    summary: 'A bilingual e-commerce platform for electronics, gadgets and tech accessories.', challenge: '', approach: '',
+    deliverables: ['Bilingual Interface', 'Product Catalog', 'Category Navigation', 'Shopping Cart'],
+    results: [{ label: 'Bilingual Interface', value: '?' }, { label: 'Product Catalog', value: '?' }, { label: 'Category Navigation', value: '?' }],
+    image: '/images/projects/lucky-electronics.jpg', liveUrl: 'https://luckyelectronicsbd.com/',
+    visualTheme: { gradient: 'linear-gradient(135deg, #101936 0%, #030527 100%)', accentHex: '#c8e87b', layoutTag: 'Electronics & Gadgets' },
   },
   {
-    id: 'loopline-studio',
-    index: '02',
-    client: 'Loopline Studio',
-    domain: 'loopline.studio',
-    discipline: 'Marketing',
-    pillar: 'marketing',
-    year: '2026',
-    metric: '+140% organic traffic',
-    metricAccent: 'violet',
-    headline: 'A channel strategy and content engine that rebuilt organic as the top funnel.',
-    summary:
-      'Loopline relied too heavily on outbound referrals. Nurtive structured a search-first editorial program, paid retargeting loops, and conversion-focused landing funnels.',
-    challenge:
-      'High-intent prospects searched category terms every day, yet Loopline had zero search visibility and inconsistent messaging across channels.',
-    approach:
-      'We mapped bottom-of-funnel buyer questions, launched technical pillar pages, and connected lifecycle email nurture directly to sales demos.',
-    deliverables: ['Channel Strategy', 'Search Content Engine', 'Paid Retargeting', 'Attribution Reporting'],
-    results: [
-      { label: 'Organic Pipeline Traffic', value: '+140%' },
-      { label: 'Cost Per Qualified Lead', value: '-38%' },
-      { label: 'Demo Booking Rate', value: '4.6%' },
-    ],
-    image: '/src/assets/images/work_loopline_studio_1796321580387.jpg',
-    visualTheme: {
-      gradient: 'linear-gradient(135deg, #141245 0%, #030527 100%)',
-      accentHex: '#a296f8',
-      layoutTag: 'Growth & Acquisition',
-    },
+    id: 'roast-and-melt', index: '02', client: 'Roast & Melt', domain: 'roastmelt.com', discipline: 'Food & FMCG', pillar: 'website', year: '', metric: 'Food & FMCG', metricAccent: 'violet',
+    headline: 'An e-commerce storefront for handcrafted peanut butter, natural foods and homemade products.',
+    summary: 'An e-commerce storefront for handcrafted peanut butter, natural foods and homemade products.', challenge: '', approach: '',
+    deliverables: ['Product Showcase', 'Product Variants', 'Shopping Cart', 'Direct Purchase Options'],
+    results: [{ label: 'Product Showcase', value: '?' }, { label: 'Product Variants', value: '?' }, { label: 'Shopping Cart', value: '?' }],
+    image: '/images/projects/roast-and-melt.jpg', liveUrl: 'https://roastmelt.com/', video: { mp4: '/videos/work/roast-and-melt.mp4' },
+    visualTheme: { gradient: 'linear-gradient(135deg, #141245 0%, #030527 100%)', accentHex: '#a296f8', layoutTag: 'Food & FMCG' },
   },
   {
-    id: 'verdant-supply',
-    index: '03',
-    client: 'Verdant Supply',
-    domain: 'verdantsupply.com',
-    discipline: 'Website',
-    pillar: 'website',
-    year: '2026',
-    metric: '+85% conversion rate',
-    metricAccent: 'mint',
-    headline: 'A rebuilt storefront focused on speed, clarity, and one clear path to checkout.',
-    summary:
-      'Verdant Supply needed a sub-second storefront capable of communicating precision hardware specs without overwhelming mobile shoppers.',
-    challenge:
-      'Bloated scripts and fragmented product pages pushed mobile bounce rates past 62% during peak seasonal campaigns.',
-    approach:
-      'We engineered a lightweight component system, interactive spec comparison drawers, and a friction-free two-step checkout.',
-    deliverables: ['UX Architecture', 'Design System', 'Frontend Engineering', 'Checkout Optimisation'],
-    results: [
-      { label: 'Checkout Conversion', value: '+85%' },
-      { label: 'Largest Contentful Paint', value: '0.8s' },
-      { label: 'Average Order Value', value: '+29%' },
-    ],
-    image: '/src/assets/images/work_verdant_supply_1796321580558.jpg',
-    visualTheme: {
-      gradient: 'linear-gradient(135deg, #0c1347 0%, #030527 100%)',
-      accentHex: '#d2ccff',
-      layoutTag: 'Web Architecture',
-    },
+    id: 'kgr-shop', index: '03', client: 'KGR Shop', domain: 'kgrshopbd.com', discipline: 'Cookware & Kitchen Appliances', pillar: 'website', year: '', metric: 'Cookware & Kitchen Appliances', metricAccent: 'mint',
+    headline: 'A bilingual online shopping platform for curated cookware, culinary equipment and smart kitchen appliances.',
+    summary: 'A bilingual online shopping platform for curated cookware, culinary equipment and smart kitchen appliances.', challenge: '', approach: '',
+    deliverables: ['Bilingual Interface', 'Category Filters', 'Product Catalog', 'Shopping Cart'],
+    results: [{ label: 'Bilingual Interface', value: '?' }, { label: 'Category Filters', value: '?' }, { label: 'Product Catalog', value: '?' }],
+    image: '/images/projects/kgr-shop.jpg', liveUrl: 'https://kgrshopbd.com/', video: { mp4: '/videos/work/kgr-shop.mp4' },
+    visualTheme: { gradient: 'linear-gradient(135deg, #0c1347 0%, #030527 100%)', accentHex: '#d2ccff', layoutTag: 'Cookware & Kitchen Appliances' },
   },
   {
-    id: 'solace-co',
-    index: '04',
-    client: 'Solace & Co.',
-    domain: 'solaceandco.com',
-    discipline: 'Branding & Web',
-    pillar: 'branding',
-    year: '2025',
-    metric: '3.8× launch ROAS',
-    metricAccent: 'lime',
-    headline: 'Full-stack launch positioning, sensory packaging, and direct-to-consumer flagship.',
-    summary:
-      'For botanical apothecary Solace & Co., we synchronized verbal identity, tactile bottle design, and paid acquisition before day one.',
-    challenge:
-      'Entering a saturated wellness category meant generic lifestyle imagery wouldn’t convert cold traffic profitably.',
-    approach:
-      'We crafted an editorial unboxing experience and paired it with modular landing pages tailored to individual ad angles.',
-    deliverables: ['Naming & Voice', 'Packaging System', 'Flagship Storefront', 'Launch Paid Media'],
-    results: [
-      { label: 'Launch Campaign ROAS', value: '3.8×' },
-      { label: 'Waitlist Signups', value: '14,200' },
-      { label: 'Day-30 Retention', value: '39%' },
-    ],
-    image: '/src/assets/images/work_solace_co_1796321581878.jpg',
-    visualTheme: {
-      gradient: 'linear-gradient(135deg, #131c30 0%, #030527 100%)',
-      accentHex: '#c8e87b',
-      layoutTag: 'Launch Flagship',
-    },
+    id: 'brozzo', index: '04', client: 'Brozzo', domain: 'brozzo.net', discipline: 'Men?s Fashion & Lifestyle', pillar: 'website', year: '', metric: 'Men?s Fashion & Lifestyle', metricAccent: 'lime',
+    headline: 'An online fashion and lifestyle storefront showcasing watches, clothing and accessories.',
+    summary: 'An online fashion and lifestyle storefront showcasing watches, clothing and accessories.', challenge: '', approach: '',
+    deliverables: ['Product Search', 'Collections', 'Order Tracking', 'WhatsApp Integration'],
+    results: [{ label: 'Product Search', value: '?' }, { label: 'Collections', value: '?' }, { label: 'Order Tracking', value: '?' }],
+    image: '/images/projects/brozzo.jpg', liveUrl: 'https://brozzo.net/', attribution: 'Agency attribution pending client confirmation',
+    visualTheme: { gradient: 'linear-gradient(135deg, #131c30 0%, #030527 100%)', accentHex: '#c8e87b', layoutTag: 'Men?s Fashion & Lifestyle' },
   },
   {
-    id: 'hearth-home',
-    index: '05',
-    client: 'Hearth & Home',
-    domain: 'hearthandhome.build',
-    discipline: 'Website & SEO',
-    pillar: 'website',
-    year: '2025',
-    metric: '0.7s page load',
-    metricAccent: 'mint',
-    headline: 'Editorial portfolio architecture and local search capture for an architectural builder.',
-    summary:
-      'Hearth & Home needed a fast, gallery-grade digital presence that pre-qualified custom residential leads before their first consultation.',
-    challenge:
-      'Prospects couldn’t easily filter completed builds by footprint, timeline, or material palette on mobile.',
-    approach:
-      'We designed an interactive project specification index with instant filtering and a structured consultation intake.',
-    deliverables: ['Information Architecture', 'Interactive Case Index', 'Technical SEO', 'Lead Qualification'],
-    results: [
-      { label: 'First Contentful Paint', value: '0.7s' },
-      { label: 'Qualified Consultations', value: '+112%' },
-      { label: 'Lighthouse Performance', value: '99 / 100' },
-    ],
-    visualTheme: {
-      gradient: 'linear-gradient(135deg, #0d144a 0%, #030527 100%)',
-      accentHex: '#d2ccff',
-      layoutTag: 'Architectural Web',
-    },
+    id: 'mouraz', index: '05', client: 'Mouraz', domain: 'mouraz.shop', discipline: 'Women?s Modest Fashion', pillar: 'website', year: '', metric: 'Women?s Modest Fashion', metricAccent: 'violet',
+    headline: 'A fashion e-commerce platform featuring co-ord sets, kaftans, kurtis and modest clothing collections.',
+    summary: 'A fashion e-commerce platform featuring co-ord sets, kaftans, kurtis and modest clothing collections.', challenge: '', approach: '',
+    deliverables: ['Collection Navigation', 'Product Search', 'New Arrivals', 'Order Tracking'],
+    results: [{ label: 'Collection Navigation', value: '?' }, { label: 'Product Search', value: '?' }, { label: 'New Arrivals', value: '?' }],
+    image: '/images/projects/mouraz.jpg', liveUrl: 'https://mouraz.shop/', attribution: 'Agency attribution pending client confirmation',
+    visualTheme: { gradient: 'linear-gradient(135deg, #0d144a 0%, #030527 100%)', accentHex: '#d2ccff', layoutTag: 'Women?s Modest Fashion' },
   },
   {
-    id: 'palette-union',
-    index: '06',
-    client: 'Palette Union',
-    domain: 'paletteunion.org',
-    discipline: 'Full Growth Retainer',
-    pillar: 'marketing',
-    year: '2025',
-    metric: '+210% qualified leads',
-    metricAccent: 'violet',
-    headline: 'Continuous creative, lifecycle automation, and campaign landing sprints under one roof.',
-    summary:
-      'Palette Union partnered with Nurtive on an ongoing growth retainer to ship new campaign surfaces and lifecycle flows every two weeks.',
-    challenge:
-      'Coordinating separate freelance designers, copywriters, and media buyers slowed campaign launches to six weeks.',
-    approach:
-      'Our senior pod unified creative production, web landing templates, and weekly analytics reviews into a single two-week cadence.',
-    deliverables: ['Lifecycle Automation', 'Campaign Landing Pages', 'Creative Testing', 'Monthly Growth Loops'],
-    results: [
-      { label: 'Qualified Leads YoY', value: '+210%' },
-      { label: 'Campaign Ship Time', value: '48 hrs' },
-      { label: 'Email Revenue Share', value: '34%' },
-    ],
-    visualTheme: {
-      gradient: 'linear-gradient(135deg, #17144d 0%, #030527 100%)',
-      accentHex: '#a296f8',
-      layoutTag: 'Growth Retainer',
-    },
+    id: 'sample-project', index: '06', client: 'Palette Union ? Sample Project', domain: '', discipline: 'Sample Project', pillar: 'marketing', year: '', metric: 'Sample project', metricAccent: 'violet',
+    headline: 'Temporary sample portfolio entry.', summary: 'This existing project is retained temporarily as a sample.', challenge: '', approach: '', deliverables: [], results: [],
+    image: '/src/assets/images/work_palette_union_1796321582201.jpg', liveUrl: '',
+    visualTheme: { gradient: 'linear-gradient(135deg, #141245 0%, #030527 100%)', accentHex: '#a296f8', layoutTag: 'Sample Project' },
   },
 ];
 
@@ -467,51 +342,11 @@ export const TEAM_MEMBERS: TeamMember[] = [
 ];
 
 export const TESTIMONIALS: TestimonialItem[] = [
-  {
-    id: 'maya-chen',
-    quote:
-      "Nurtive didn't just redesign our brand — they rebuilt how we think about growth. Every recommendation was tied to a number we could actually track.",
-    author: 'Maya Chen',
-    role: 'Founder',
-    company: 'Kindred Goods',
-    outcome: '+64% brand recall in 90 days',
-  },
-  {
-    id: 'daniel-kerr',
-    quote:
-      'Having strategy, design, and engineering in the same room cut our launch timeline in half. Our organic traffic doubled within one quarter of shipping.',
-    author: 'Daniel Kerr',
-    role: 'Co-founder',
-    company: 'Loopline Studio',
-    outcome: '+140% organic traffic YoY',
-  },
-  {
-    id: 'sara-alverez',
-    quote:
-      'Our old site looked polished on desktop but bled mobile buyers at checkout. Priya and the team rebuilt the flow from scratch and conversion jumped 85%.',
-    author: 'Sara Alverez',
-    role: 'Head of Commerce',
-    company: 'Verdant Supply',
-    outcome: '+85% checkout conversion',
-  },
-  {
-    id: 'hannah-park',
-    quote:
-      'No account-manager telephone game. Working directly with Nusrat and Baseem meant our launch identity and landing pages felt sharp from day one.',
-    author: 'Hannah Park',
-    role: 'Founder',
-    company: 'Solace & Co.',
-    outcome: '3.8× launch ROAS',
-  },
-  {
-    id: 'omar-farooq',
-    quote:
-      'Their process gave our architectural builds the editorial weight they deserved. Prospective clients now arrive on discovery calls already trusting our craft.',
-    author: 'Omar Farooq',
-    role: 'Principal Partner',
-    company: 'Hearth & Home',
-    outcome: '+112% qualified consultations',
-  },
+  { brand: 'Roast & Melt', person: 'Md. Imran', engagement: 'Brand Development & Growth Partner', services: ['Brand Launch', 'Branding', 'Website', 'Marketing', 'CRM', 'Growth Strategy'], quote: 'Nurtive helped us turn a homemade product idea into a brand with a clear identity. From branding and website development to marketing and customer management, they helped us build the foundation we needed to grow. What stood out was their understanding of our vision and how they translated it into every part of the brand.' },
+  { brand: 'KGR Shop', person: 'Ashraful Kawser', engagement: 'Brand & Marketing Partner', services: ['Brand Launch', 'Branding', 'Website', 'Marketing', 'CRM', 'Growth Strategy'], quote: 'Working with Nurtive gave our business a more structured approach to branding and marketing. They looked beyond individual campaigns and helped us bring our brand identity, digital presence, and customer communication together. It made managing and presenting our business feel much more consistent.' },
+  { brand: 'Lucky Electronics', person: 'Mazadul Alam', engagement: 'Website Development Client', services: ['Website Development'], quote: 'We needed an e-commerce website that could make our products easier to explore and give customers a smoother shopping experience. Nurtive understood what we needed and translated it into a functional website with a clear structure. The overall experience was straightforward and professional.' },
+  { brand: 'Mouraz', person: 'Arefin Pranto', engagement: 'Website Development Client', services: ['Website Development'], quote: 'Nurtive understood the direction we wanted for our website and brought that vision to life. The design, structure, and overall presentation came together in a way that made our digital presence feel more professional. Communication throughout the process was clear and organized.' },
+  { brand: 'Wednesday', person: 'Ariful Akash', engagement: 'Brand & Marketing Partner', services: ['Branding', 'Website Development', 'Marketing'], quote: 'Nurtive brought our branding, website, and marketing together under one clear direction. Instead of treating each service as a separate task, they approached everything with a bigger picture in mind. That consistency helped us build a more recognizable and cohesive brand presence.' },
 ];
 
 export const PROCESS_STAGES: ProcessStage[] = [
@@ -609,7 +444,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     id: 'faq-3',
     question: 'How long does a typical engagement take?',
     answer:
-      'First launch assets ship in an average of 18 days. A full brand identity typically runs 3–5 weeks, a custom website runs 4–8 weeks depending on complexity, and ongoing growth retainers run month to month.',
+      'First launch assets ship in an average of 21 days. A full brand identity typically runs 3–5 weeks, a custom website runs 4–8 weeks depending on complexity, and ongoing growth retainers run month to month.',
   },
   {
     id: 'faq-4',

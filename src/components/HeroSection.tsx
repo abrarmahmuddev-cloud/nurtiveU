@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+﻿import React, { useEffect, useRef } from 'react';
 import { ArrowDown, ArrowRight } from 'lucide-react';
 import { motion, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react';
 import { CLIENT_LOGOS } from '../data/nurtiveData';
@@ -60,10 +60,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate }) => {
           <div className="orbit-card orbit-card--traffic"><strong>+248%</strong><span>Organic traffic<br/>in 90 days</span></div><div className="orbit-card orbit-card--launch"><span>Launch ready</span><strong>Brand, site<br/>and campaign</strong></div>
         </motion.div></motion.div>
       </div>
-      <motion.div {...reveal(.72)} className="hero-stats"><div><strong><AnimatedCounter target={3.4} decimals={1} suffix="x" duration={1800}/></strong><span>Average ROAS across live clients</span></div><div><strong><AnimatedCounter target={120} suffix="+" duration={1800}/></strong><span>Brands nurtured since 2019</span></div><div><strong><AnimatedCounter target={18} suffix=" days" duration={1800}/></strong><span>Average time to first launch</span></div><button onClick={() => onNavigate('work')}>Scroll <ArrowDown size={15}/></button></motion.div>
+      <motion.div {...reveal(.72)} className="hero-stats"><div><strong><AnimatedCounter target={3.4} decimals={1} suffix="x" duration={1800}/></strong><span>Average ROAS across live clients</span></div><div><strong><AnimatedCounter target={50} suffix="+" duration={1800}/></strong><span>Brands nurtured since 2021</span></div><div><strong><AnimatedCounter target={21} suffix=" days" duration={1800}/></strong><span>Average time to first launch</span></div><button onClick={() => onNavigate('work')}>Scroll <ArrowDown size={15}/></button></motion.div>
     </motion.div>
     <div className="container brand-strip-wrap"><motion.section ref={marquee} className="brand-strip" initial={{ opacity: reducedMotion ? 1 : 0, y: reducedMotion ? 0 : 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .3 }} transition={{ duration: reducedMotion ? 0 : .7, ease: EASE_OUT_EXPO }}>
-      <p>Trusted by 120+ growing brands</p><div className="brand-strip__mask"><div className="brand-strip__rows"><div className="brand-strip__track brand-strip__track--left">{[...firstLogoRow, ...firstLogoRow].map((brand, i) => <span key={`left-${brand}-${i}`}>{brand}</span>)}</div><div className="brand-strip__track brand-strip__track--right">{[...secondLogoRow, ...secondLogoRow].map((brand, i) => <span key={`right-${brand}-${i}`}>{brand}</span>)}</div></div></div>
+      <p>Trusted by 50+ growing brands</p><div className="brand-strip__mask"><div className="brand-strip__rows"><div className="brand-strip__track brand-strip__track--left">{[...firstLogoRow, ...firstLogoRow].map((brand, i) => <span key={`left-${brand}-${i}`}>{brand}</span>)}</div><div className="brand-strip__track brand-strip__track--right">{[...secondLogoRow, ...secondLogoRow].map((brand, i) => <span key={`right-${brand}-${i}`}>{brand}</span>)}</div></div></div>
     </motion.section></div>
   </section>;
 };

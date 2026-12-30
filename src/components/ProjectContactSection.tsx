@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+﻿import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -11,6 +11,7 @@ import {
   Mail,
 } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { CFG, generateSlotsForDhakaDate, keyIn, type Slot } from "../bookingAvailability";
 
 type Mode = "request" | "live" | "embed";
 export const BOOKING_MODE: Mode =
@@ -26,20 +27,7 @@ const AUDIT = [
   "- Website or Social Link:",
   "- Biggest Brand or Growth Challenge:",
 ].join("\n");
-const CFG = {
-  businessTimeZone: "Asia/Dhaka",
-  offset: "+06:00",
-  days: [0, 1, 2, 3, 4],
-  start: 540,
-  end: 1035,
-  breakStart: 765,
-  breakEnd: 810,
-  length: 45,
-  stride: 45,
-  noticeHours: 24,
-  windowDays: 14,
-} as const;
-type Slot = { start: string; end: string };
+
 export interface AvailabilityProvider {
   getAvailability(
     i: { from: string; to: string; timeZone: string },
@@ -54,41 +42,25 @@ export interface AvailabilityProvider {
     website: string;
   }): Promise<{ ok: true } | { ok: false; error: string }>;
 }
-const keyIn = (date: Date, zone: string) =>
-  new Intl.DateTimeFormat("en-CA", {
-    timeZone: zone,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(date);
-const dhakaIso = (key: string, m: number) =>
-  `${key}T${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}:00${CFG.offset}`;
 class RequestAvailabilityProvider implements AvailabilityProvider {
   async getAvailability(
-    { from, to }: { from: string; to: string; timeZone: string },
+    { from, to, timeZone }: { from: string; to: string; timeZone: string },
     signal?: AbortSignal,
   ) {
-    const a = new Date(from),
-      b = new Date(to),
-      min = Date.now() + CFG.noticeHours * 36e5,
-      out: Slot[] = [];
-    a.setHours(0, 0, 0, 0);
-    for (const d = new Date(a); d < b; d.setDate(d.getDate() + 1)) {
+    const a = new Date(from), b = new Date(to), out: Slot[] = [];
+    const dhakaStart = new Date(`${keyIn(a, CFG.businessTimeZone)}T12:00:00${CFG.offset}`);
+    dhakaStart.setUTCDate(dhakaStart.getUTCDate() - 1);
+    const finalDay = new Date(`${keyIn(b, CFG.businessTimeZone)}T12:00:00${CFG.offset}`);
+    finalDay.setUTCDate(finalDay.getUTCDate() + 1);
+    for (const d = dhakaStart; d <= finalDay; d.setUTCDate(d.getUTCDate() + 1)) {
       if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
-      const k = keyIn(d, CFG.businessTimeZone),
-        weekday = new Date(`${k}T12:00:00${CFG.offset}`).getUTCDay();
-      if (!CFG.days.includes(weekday as 0 | 1 | 2 | 3 | 4)) continue;
-      for (let m = CFG.start; m + CFG.length <= CFG.end; m += CFG.stride) {
-        if (m < CFG.breakEnd && m + CFG.length > CFG.breakStart) continue;
-        const s = new Date(dhakaIso(k, m));
-        if (s.getTime() < min) continue;
-        out.push({
-          start: s.toISOString(),
-          end: new Date(s.getTime() + CFG.length * 60000).toISOString(),
-        });
+      const day = keyIn(d, CFG.businessTimeZone);
+      for (const candidate of generateSlotsForDhakaDate(day, new Date())) {
+        const instant = new Date(candidate.start);
+        if (keyIn(instant, timeZone) >= keyIn(a, timeZone) && keyIn(instant, timeZone) < keyIn(b, timeZone)) out.push(candidate);
       }
     }
-    return out;
+    return out.sort((x, y) => x.start.localeCompare(y.start));
   }
   async createBooking(i: {
     start: string;
@@ -508,7 +480,7 @@ function Scheduler({
               data-magnetic
               data-cursor="book"
             >
-              {busy ? "Sending…" : "Send request"}
+              {busy ? "SendingÃ¢â‚¬Â¦" : "Send request"}
             </button>
           </motion.form>
         )}
@@ -522,7 +494,7 @@ function Scheduler({
           data-cursor="book"
           onClick={() => setOpen(true)}
         >
-          {chosen ? `Request ${fmt(chosen.start, zone)} →` : "Choose a time"}
+          {chosen ? `Request ${fmt(chosen.start, zone)} Ã¢â€ â€™` : "Choose a time"}
         </button>
       )}
       <p className="request-footnote">
@@ -662,7 +634,7 @@ export function ProjectContactSection({
             </span>
             <span>
               <strong>Baseem Wazid</strong>
-              <small>Founder · replies within one business day</small>
+              <small>Founder Ã‚Â· replies within one business day</small>
             </span>
           </div>
           <button
@@ -670,7 +642,7 @@ export function ProjectContactSection({
             type="button"
             onClick={() => brief()}
           >
-            Prefer email? Send a brief →
+            Prefer email? Send a brief Ã¢â€ â€™
           </button>
         </motion.div>
         <motion.div
@@ -804,7 +776,7 @@ export function ProjectContactSection({
                     required
                     value={details}
                     onChange={(e) => setDetails(e.target.value)}
-                    placeholder="Tell us about your brand, timeline, and growth goals…"
+                    placeholder="Tell us about your brand, timeline, and growth goalsÃ¢â‚¬Â¦"
                   />
                 </label>
                 {error && (
