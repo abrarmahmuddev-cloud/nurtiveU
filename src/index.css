@@ -619,3 +619,64 @@ html{scroll-padding-top:96px}.nurtive-navbar{z-index:2000;isolation:isolate}.nur
 #process > .process-sticky {
   padding-inline: 0;
 }
+
+/* Center navbar alignment and reduce left/right padding */
+.nurtive-navbar > .container.nurtive-navbar__inner {
+  width: 100%;
+  max-width: 100%;
+  padding-inline: clamp(12px, 1.6vw, 24px);
+  align-items: center;
+  gap: clamp(12px, 1.8vw, 24px);
+}
+@media (min-width: 861px) {
+  .nurtive-navbar > .container.nurtive-navbar__inner {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+}
+.nurtive-navbar__inner > a {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+}
+.nurtive-logo--nav {
+  display: inline-flex;
+  align-items: center;
+}
+.nurtive-logo--nav img {
+  object-position: left center;
+}
+.nurtive-navbar .nav-capsule {
+  justify-self: center;
+  align-items: center;
+  justify-content: center;
+}
+.nurtive-navbar .nav-capsule a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.2;
+}
+.nurtive-navbar .nav-actions {
+  justify-self: end;
+  align-items: center;
+}
+.nurtive-navbar .nav-cta {
+  align-items: center;
+  justify-content: center;
+  line-height: 1.2;
+}
+
+/* Nudge hero orbit SVG slightly left while keeping mobile centered */
+@media (min-width: 861px) {
+  #top .orbit-stage > .orbit-svg {
+    transform: translate3d(-24px, 0, 15px);
+  }
+}
+
+/* Push the right orbit card inward so it stays unclipped inside the hero edge */
+#top .orbit-card--launch {
+  right: clamp(18px, 6%, 36px);
+}
+
+
+
