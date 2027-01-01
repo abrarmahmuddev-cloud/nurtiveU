@@ -1,4 +1,4 @@
-﻿# Portfolio videos
+# Portfolio videos
 
 Place final project videos in `public/videos/work/` and optional poster images in `public/videos/work/posters/`. Use one video file per project, named with the kebab-case project title (for example `solace-and-co.mp4`; an optional `solace-and-co.webm` may be provided). Keep files MP4 with H.264 video and AAC audio, 16:9 at 1920x1080 or 1280x720, 15 to 40 seconds, and under about 8 MB each.
 

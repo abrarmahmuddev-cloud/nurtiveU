@@ -5,8 +5,8 @@ type ProcessStage = { step:string; title:string; duration:string; description:st
 const PROCESS_STAGES:ProcessStage[]=[
 {step:'01',title:'Discover',duration:'Week 1',description:'Audit the business, the category, and the current brand pinpointing exactly where growth is stuck and why.',deliverable:'Category & funnel diagnostic.'},
 {step:'02',title:'Define',duration:'Week 2',description:'Lock in positioning, core messaging, and measurable success metrics before a single pixel is designed.',deliverable:'Positioning & architecture brief.'},
-{step:'03',title:'Design & Build',duration:'Weeks 3â€“5',description:'Identity, website, and launch campaigns come together in parallel and are reviewed together as one unified system.',deliverable:'Brand kit, live site & launch assets.'},
-{step:'04',title:'Launch & Grow',duration:'Ongoing',description:'Ship with clean instrumentation, then stay on as a growth partner â€” reading live cohort data and iterating monthly.',deliverable:'Monthly sprints & performance loops.'}];
+{step:'03',title:'Design & Build',duration:'Weeks 3–5',description:'Identity, website, and launch campaigns come together in parallel and are reviewed together as one unified system.',deliverable:'Brand kit, live site & launch assets.'},
+{step:'04',title:'Launch & Grow',duration:'Ongoing',description:'Ship with clean instrumentation, then stay on as a growth partner — reading live cohort data and iterating monthly.',deliverable:'Monthly sprints & performance loops.'}];
 const DESKTOP_PATH='M48 374 C190 374 178 248 332 252 S490 350 590 222 S752 90 952 68';
 const MOBILE_PATH='M34 24 C76 150 4 256 34 380 S70 610 34 744 S4 978 34 1100';
 const SCROLL_PER_STAGE_SVH=60;

@@ -79,7 +79,9 @@ export default function App() {
 
   // Scroll-spy for sliding Navbar indicator
   useEffect(() => {
+    let frame = 0;
     const updateActive = () => {
+      frame = 0;
       if (window.scrollY < 160) {
         setActiveSection('');
         return;
@@ -98,9 +100,16 @@ export default function App() {
       setActiveSection(current);
     };
 
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(updateActive);
+    };
+
     updateActive();
-    window.addEventListener('scroll', updateActive, { passive: true });
-    return () => window.removeEventListener('scroll', updateActive);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      cancelAnimationFrame(frame);
+    };
   }, []);
 
   const handleStartSimilar = (clientName: string) => {

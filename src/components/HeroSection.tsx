@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { ArrowDown, ArrowRight } from 'lucide-react';
 import { motion, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react';
 import { CLIENT_LOGOS } from '../data/nurtiveData';
@@ -38,9 +38,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate }) => {
     return () => { cancelAnimationFrame(rateFrame); root.removeEventListener('pointerenter', enter); root.removeEventListener('pointerleave', leave); };
   }, [reducedMotion]);
 
-  const line = (copy: string, delay: number) => <span className="headline-mask"><motion.span
-    initial={{ y: reducedMotion ? 0 : '110%' }} animate={{ y: 0 }}
-    transition={{ duration: reducedMotion ? 0 : .9, delay: reducedMotion ? 0 : delay, ease: EASE_OUT_EXPO }}
+  const line = (copy: string, _delay: number) => <span className="headline-mask"><motion.span
+    initial={false} animate={{ opacity: 1, y: 0 }}
+    style={{ opacity: 1, visibility: 'visible' }}
     >{copy}</motion.span></span>;
   const firstLogoRow = CLIENT_LOGOS.slice(3, 6);
   const secondLogoRow = CLIENT_LOGOS.slice(0, 3);
@@ -51,7 +51,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate }) => {
       <div className="hero-layout">
         <motion.div style={{ y: copyY }} className="hero-copy">
           <motion.div {...reveal(.42)} className="hero-badge"><i/>Now booking Q1 2027</motion.div>
-          <h1>{line('We build brands', .05)}{line('that outgrow', .18)}<span className="headline-mask"><motion.span initial={{ y: reducedMotion ? 0 : '110%' }} animate={{ y: 0 }} transition={{ duration: reducedMotion ? 0 : .9, delay: reducedMotion ? 0 : .31, ease: EASE_OUT_EXPO }}>their <span className="hero-gradient">category.</span></motion.span></span></h1>
+          <h1>{line('We build brands', .05)}{line('that outgrow', .18)}<span className="headline-mask"><motion.span initial={false} animate={{ opacity: 1, y: 0 }} style={{ opacity: 1, visibility: 'visible' }}>their <span className="hero-gradient">category.</span></motion.span></span></h1>
           <motion.p {...reveal(.52)} className="hero-lede">Nurtive is a brand growth partner for ambitious companies. We work across marketing, branding and website — the three levers that actually move growth — from first idea to final launch.</motion.p>
           <motion.div {...reveal(.62)} className="hero-actions"><button data-magnetic onClick={() => onNavigate('contact')} className="btn-nurtive-lime">Book a free call <span className="cta-arrow"><ArrowRight size={16}/></span></button><button onClick={() => onNavigate('work')} className="btn-nurtive-outline">See our work</button></motion.div>
         </motion.div>

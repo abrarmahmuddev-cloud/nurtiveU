@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -16,8 +16,8 @@ import { CFG, generateSlotsForDhakaDate, keyIn, type Slot } from "../bookingAvai
 type Mode = "request" | "live" | "embed";
 export const BOOKING_MODE: Mode =
   (import.meta.env.VITE_BOOKING_MODE as Mode | undefined) ?? "request";
-const URL =
-  "https://calendar.google.com/calendar/appointments/schedules/AcZssZ1llT9gibVuYAYlH0y53sTTThFzi00EciybJqnBiHhFfvJj0svs-XOS571nfwnQgcvZZfxEH6-F?gv=true";
+const SCHEDULER_URL =
+  "https://calendar.google.com/calendar/appointments/schedules/AcZssZ1llT9gibVuYAYlH0y53sTTThFzi00EciybJqnBiHhFfvJj0svs-XOS571nfwnQgcvZZfxEH6-F";
 const AUDIT = [
   "Hi Nurtive team, I'd like to book a Free Brand Audit.",
   "",
@@ -469,7 +469,7 @@ function Scheduler({
                 role="alert"
               >
                 {error}{" "}
-                <a href={URL} target="_blank" rel="noopener noreferrer">
+                <a href={SCHEDULER_URL} target="_blank" rel="noopener noreferrer">
                   Full scheduler
                 </a>
               </p>
@@ -500,7 +500,11 @@ function Scheduler({
       <p className="request-footnote">
         {mode === "live"
           ? "Synced live with Google Calendar."
-          : "We confirm every request by email within one business day."}
+          : "For instant booking with all form fields, use the "}{mode !== "live" && (
+          <a href={SCHEDULER_URL} target="_blank" rel="noopener noreferrer">
+            full Google Calendar scheduler
+          </a>
+        )}{mode !== "live" ? "." : ""}
       </p>
     </div>
   );
@@ -508,12 +512,40 @@ function Scheduler({
 
 function Embed() {
   return (
-    <div className="embed-fallback">
-      <iframe
-        src={URL}
-        loading="lazy"
-        title="Book an appointment with Nurtive on Google Calendar"
-      />
+    <div className="request-scheduler">
+      <div className="booking-meta">
+        <span>
+          <i className="dot-lime" />
+          45 min
+        </span>
+        <span>
+          <i className="dot-violet" />
+          Google Meet
+        </span>
+        <span>
+          <i className="dot-white" />
+          Google Calendar
+        </span>
+      </div>
+      <div className="request-empty" style={{ height: "auto", padding: "clamp(24px, 4vw, 44px) 0" }}>
+        <p style={{ maxWidth: "38ch", margin: "0 auto 1.25rem", color: "#f4f4ff", lineHeight: 1.6 }}>
+          Open our full Google Calendar scheduler to pick a time and send your complete project details directly.
+        </p>
+        <a
+          href={SCHEDULER_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="btn-nurtive-lime request-primary magnetic"
+          data-magnetic
+          data-cursor="open"
+          style={{ width: "fit-content", margin: "0 auto", textDecoration: "none" }}
+        >
+          Open Full Scheduler <ArrowUpRight size={16} />
+        </a>
+      </div>
+      <p className="request-footnote">
+        Opens directly in Google Calendar so every booking field is submitted reliably.
+      </p>
     </div>
   );
 }
@@ -676,7 +708,7 @@ export function ProjectContactSection({
             </div>
             <a
               data-cursor="open"
-              href={URL}
+              href={SCHEDULER_URL}
               target="_blank"
               rel="noopener noreferrer"
             >

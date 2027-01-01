@@ -1,4 +1,4 @@
-﻿import { strict as assert } from 'node:assert';
+import { strict as assert } from 'node:assert';
 import { generateSlotsForDhakaDate } from '../src/bookingAvailability.ts';
 for (const day of ['2027-01-03','2027-01-04','2027-01-05','2027-01-06','2027-01-07','2027-01-08','2027-01-09']) {
  const slots=generateSlotsForDhakaDate(day); assert.equal(slots.length,12,day);

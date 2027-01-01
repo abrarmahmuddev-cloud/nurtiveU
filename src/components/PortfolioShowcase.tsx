@@ -63,11 +63,12 @@ const CaseVideoPlayer = ({ project, poster, open }: { project: ProjectCase; post
 };
 
 const ResultValue = ({ value, animate = true }: { value: string; animate?: boolean }) => {
-  const numeric = Number(value.replace(/[^0-9.]/g, ''));
-  if (!Number.isFinite(numeric) || !animate) return <>{value}</>;
+  if (value === '✓' || !animate) return <>{value}</>;
+  const stripped = value.replace(/[^0-9.]/g, '');
+  const numeric = Number(stripped);
+  if (!stripped || !Number.isFinite(numeric)) return <>{value}</>;
   const prefix = value.trim().startsWith('+') ? '+' : value.trim().startsWith('-') ? '-' : '';
   const suffix = value.includes('%') ? '%' : value.toLowerCase().includes('hrs') ? ' hrs' : value.toLowerCase().includes('days') ? ' days' : value.includes('×') || value.includes('x') ? 'x' : value.includes('s') ? 's' : '';
-  if (value === '✓') return <>✓</>;
   return <AnimatedCounter target={numeric} decimals={value.includes('.') ? 1 : 0} prefix={prefix} suffix={suffix} thousands={value.includes(',')} duration={1200}/>;
 };
 
@@ -84,9 +85,10 @@ export const PortfolioShowcase: React.FC<PortfolioShowcaseProps> = ({ onStartSim
   const [selectedCase, setSelectedCase] = useState<ProjectCase | null>(null), [modalPhase, setModalPhase] = useState<'closed' | 'opening' | 'open' | 'closing'>('closed');
   const [imgErrors, setImgErrors] = useState<Record<string, boolean>>({});
   const [hovered, setHovered] = useState(false), [focused, setFocused] = useState(false), [dragging, setDragging] = useState(false);
-  const [visible, setVisible] = useState(false), [tabVisible, setTabVisible] = useState(!document.hidden), [elapsed, setElapsed] = useState(0), [manualLive, setManualLive] = useState(false);
+  const [visible, setVisible] = useState(false), [tabVisible, setTabVisible] = useState(!document.hidden), [manualLive, setManualLive] = useState(false);
   const sectionRef = useRef<HTMLElement>(null), modalRef = useRef<HTMLDivElement>(null), browserRef = useRef<HTMLDivElement>(null);
   const openerRef = useRef<HTMLElement | null>(null), queuedRef = useRef<{ index: number; direction: 1 | -1 } | null>(null);
+  const progressBarRefs = useRef<Array<HTMLElement | null>>([]);
   const pendingSimilarRef = useRef<string | null>(null);
   const openedAtRef = useRef(0), backdropPressRef = useRef(false);
   const swipeRef = useRef({ id: -1, startY: 0 });
@@ -98,8 +100,15 @@ export const PortfolioShowcase: React.FC<PortfolioShowcaseProps> = ({ onStartSim
   const canShareLayout = modalPhase === 'closed' && !transitioning && previousIndex === null;
   const layoutTransition = reduced ? { duration: .2 } : { type: 'spring' as const, duration: modalPhase === 'closing' ? CASE_TRANSITION.CLOSE_DURATION : CASE_TRANSITION.OPEN_DURATION, bounce: 0 };
 
+  const syncProgressBars = useCallback((currentIdx: number, ratio: number) => {
+    progressBarRefs.current.forEach((bar, idx) => {
+      if (!bar) return;
+      bar.style.transform = `scaleX(${idx === currentIdx ? ratio : idx < currentIdx ? 1 : 0})`;
+    });
+  }, []);
+
   const finishTransition = useCallback(() => {
-    setPreviousIndex(null); setTransitioning(false); elapsedRef.current = 0; setElapsed(0);
+    setPreviousIndex(null); setTransitioning(false); elapsedRef.current = 0;
     const queued = queuedRef.current; queuedRef.current = null;
     if (queued) window.setTimeout(() => navigateRef.current(queued.index, queued.direction, true), 0);
   }, []);
@@ -122,15 +131,17 @@ export const PortfolioShowcase: React.FC<PortfolioShowcaseProps> = ({ onStartSim
   useEffect(() => { const update = () => setTabVisible(!document.hidden); document.addEventListener('visibilitychange', update); return () => document.removeEventListener('visibilitychange', update); }, []);
   useEffect(() => {
     cancelAnimationFrame(autoplayFrameRef.current); lastTickRef.current = performance.now();
+    syncProgressBars(activeIndex, elapsedRef.current / AUTOPLAY_MS);
     if (paused) return;
     const tick = (now: number) => {
-      elapsedRef.current = Math.min(AUTOPLAY_MS, elapsedRef.current + now - lastTickRef.current); lastTickRef.current = now; setElapsed(elapsedRef.current);
+      elapsedRef.current = Math.min(AUTOPLAY_MS, elapsedRef.current + now - lastTickRef.current); lastTickRef.current = now;
+      syncProgressBars(activeIndex, elapsedRef.current / AUTOPLAY_MS);
       if (elapsedRef.current >= AUTOPLAY_MS) { elapsedRef.current = 0; navigateRef.current(activeIndex + 1, 1, false); return; }
       autoplayFrameRef.current = requestAnimationFrame(tick);
     };
     autoplayFrameRef.current = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(autoplayFrameRef.current);
-  }, [activeIndex, paused]);
+  }, [activeIndex, paused, syncProgressBars]);
 
   const closeCase = useCallback(() => { setModalPhase(phase => phase === 'closed' || phase === 'closing' ? phase : 'closing'); }, []);
 
@@ -210,7 +221,7 @@ export const PortfolioShowcase: React.FC<PortfolioShowcaseProps> = ({ onStartSim
         <motion.div className="work-panel" initial={{ opacity: reduced ? 1 : 0, y: reduced ? 0 : 40 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .2 }} transition={{ duration: reduced ? 0 : .8, ease: EASE_OUT_EXPO }}><div className="work-grid">
           <motion.div ref={browserRef} layoutId={canShareLayout ? `work-card-${activeProject.id}` : undefined} layout="position" transition={layoutTransition} className="work-browser" style={{ borderRadius: 28 }} data-tilt data-tilt-max="4"><div className="work-browser-bar"><span className="work-browser-dots"><i/><i/><i/></span><span>{activeProject.domain}</span><span style={{ color: activeProject.visualTheme.accentHex }}>{activeProject.year}</span></div><button type="button" className="work-media-button" data-cursor="view-project" aria-label={`Open ${activeProject.client} case study`} onClick={event => openCase(event.currentTarget)} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={endDrag} onPointerCancel={endDrag}><div className="work-media-stack">{previousIndex !== null && <MediaLayer key={`out-${previousIndex}`} project={PORTFOLIO_PROJECTS[previousIndex]} incoming={false}/>}<MediaLayer key={`in-${activeIndex}`} project={activeProject} incoming={transitioning} shared={canShareLayout}/></div></button></motion.div>
           <AnimatePresence mode="wait" initial={false}><motion.article key={activeProject.id} className="work-detail" initial={reduced ? { opacity: 0 } : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={reduced ? { opacity: 0 } : { opacity: 0, y: -12 }} transition={{ duration: reduced ? .25 : .3, delay: reduced ? 0 : .25 }}><motion.p layoutId={canShareLayout ? `work-tag-${activeProject.id}` : undefined} className="work-meta" initial={reduced ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}><strong style={{ color: activeProject.visualTheme.accentHex }}>{activeProject.discipline}</strong></motion.p><div className="headline-mask"><motion.h3 layoutId={canShareLayout ? `work-title-${activeProject.id}` : undefined} initial={reduced ? false : { y: '110%' }} animate={{ y: 0 }} transition={{ delay: reduced ? 0 : .37, duration: .55, ease: EASE_OUT_EXPO }}>{activeProject.client}</motion.h3></div><motion.p className="work-summary" initial={reduced ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: reduced ? 0 : .49 }}>{activeProject.summary}</motion.p><motion.div className="work-divider" initial={reduced ? false : { scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ delay: reduced ? 0 : .61, duration: .5 }}/>{activeProject.results.length > 0 && <div className="work-stats">{activeProject.results.map((result, index) => <motion.div className="work-stat" key={result.label} initial={reduced ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: reduced ? 0 : .73 + index * .12 }}><strong style={{ color: activeProject.visualTheme.accentHex }}><ResultValue value={result.value} animate={!reduced}/></strong><span>{result.label}</span></motion.div>)}</div>}<div className="work-actions"><button className="btn-nurtive-lime" data-cursor="view-project" onClick={event => openCase(event.currentTarget)}>View case study <ArrowUpRight size={16}/></button><button className="btn-nurtive-outline" onClick={() => onStartSimilar(activeProject.client)}>Start a similar project <ArrowRight size={16}/></button></div></motion.article></AnimatePresence>
-        </div><div className="work-controls"><span className="work-index">{String(activeIndex + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}</span><div className="work-progress">{PORTFOLIO_PROJECTS.map((project, index) => <button key={project.id} aria-label={`Go to ${project.client}`} aria-current={index === activeIndex ? 'true' : undefined} onClick={() => navigate(index, index > activeIndex ? 1 : -1)}><i style={{ transform: `scaleX(${index === activeIndex ? elapsed / AUTOPLAY_MS : index < activeIndex ? 1 : 0})` }}/></button>)}</div><div className="work-arrows"><button aria-label="Previous project" onClick={() => navigate(activeIndex - 1, -1)}><ArrowLeft size={17}/></button><button aria-label="Next project" onClick={() => navigate(activeIndex + 1, 1)}><ArrowRight size={17}/></button></div></div></motion.div>
+        </div><div className="work-controls"><span className="work-index">{String(activeIndex + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}</span><div className="work-progress">{PORTFOLIO_PROJECTS.map((project, index) => <button key={project.id} aria-label={`Go to ${project.client}`} aria-current={index === activeIndex ? 'true' : undefined} onClick={() => navigate(index, index > activeIndex ? 1 : -1)}><i ref={el => { progressBarRefs.current[index] = el; }} style={{ transform: `scaleX(${index < activeIndex ? 1 : 0})` }}/></button>)}</div><div className="work-arrows"><button aria-label="Previous project" onClick={() => navigate(activeIndex - 1, -1)}><ArrowLeft size={17}/></button><button aria-label="Next project" onClick={() => navigate(activeIndex + 1, 1)}><ArrowRight size={17}/></button></div></div></motion.div>
       </div>
     </section>
     {modal}
