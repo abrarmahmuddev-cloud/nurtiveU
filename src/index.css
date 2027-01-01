@@ -608,3 +608,14 @@ html{scroll-padding-top:96px}.nurtive-navbar{z-index:2000;isolation:isolate}.nur
 
 .about-member--2 .about-portrait img{transform:none}.about-member--2 .about-arch:hover .about-portrait img{transform:scale(1.04)}@media(prefers-reduced-motion:reduce){.about-member--2 .about-portrait img{transform:none!important}}@media(hover:none),(pointer:coarse){.about-member--2 .about-portrait img,.about-member--2 .about-arch:hover .about-portrait img{transform:none!important}}
 .cinematic-footer__group a svg{width:15px;height:15px;margin-right:7px;vertical-align:-3px}
+
+/* Reduce left and right padding between each section/footer and its internal div */
+:is(#top, #work, #services, #why-nurtive, #process, #about, #testimonials, #faq, #contact, #footer) > .container,
+#process > .process-sticky > .container {
+  width: 100%;
+  max-width: 100%;
+  padding-inline: clamp(16px, 2.2vw, 32px);
+}
+#process > .process-sticky {
+  padding-inline: 0;
+}
